@@ -12,6 +12,7 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 - Paywall/webhook **não precisou mudar**: a janela de ~3 dias de processamento do PIX cai em `past_due` → status "atrasada" com carência até o fim do período → `planoEfetivo` mantém o acesso.
 - Doc do usuário atualizada (`/docs` planos-e-assinatura: cartão ou Pix + nota do Pix Automático).
 - **Observações/pendências:** cobrança do PIX não é instantânea (aviso do banco + ~3 dias, fica `processing`); `payment_schedule` fixo em "monthly" (serve pra mensal e anual, por ser a frequência máxima); **não tratamos `mandate.updated`** (revogação) — o acesso se ajusta sozinho pelo status da assinatura; **falta testar o fluxo ao vivo** (precisa de um banco BR com Pix).
+- **Correção (mesmo dia):** o 1º deploy quebrou o checkout — em modo `subscription` a Stripe **não aceita** `mandate_options.amount/amount_type/payment_schedule` (ela deriva o mandato da própria assinatura). Removido o bloco `payment_method_options.pix` do Checkout; o PIX continua aparecendo (métodos dinâmicos) e o Stripe cuida do mandato. Checkout restaurado.
 
 ## 2026-12-01 — Conteúdo — Reposts corrigidos + 4 posts novos + perfil
 - **Reposts corrigidos (padrão centralizado), publicados no @pitangueiraapp:** "5 erros", "caderninho→PDF (AMADOR)" e "A plataforma (A OBRA INTEIRA)". Todos refeitos com composição centralizada e conferidos na grade (nada cortado). Legendas com corpo SEO + 6 hashtags.
