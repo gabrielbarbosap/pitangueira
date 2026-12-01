@@ -5,7 +5,7 @@ export const planos: PaginaDoc = {
   slug: "planos-e-assinatura",
   grupo: "Recursos gerais",
   titulo: "Planos e assinatura",
-  resumo: "Broto, Safra e Pomar: o que cada plano inclui, o teste grátis de 5 dias, os limites, como assinar (mensal ou anual, com cartão ou Pix), os recibos e o cancelamento.",
+  resumo: "Broto, Safra e Pomar: o que cada plano inclui, o teste grátis de 5 dias, os limites, como assinar (mensal ou anual), os recibos e o cancelamento.",
   secoes: [
     {
       id: "planos",
@@ -79,19 +79,16 @@ export const planos: PaginaDoc = {
       corpo: (
         <>
           <P>
-            A assinatura é recorrente e processada pela <strong>Stripe</strong>. Você escolhe entre <strong>mensal</strong> e <strong>anual</strong> — no anual você <strong>paga 10 meses</strong> (2 meses de desconto) — e paga com <strong>cartão</strong> ou <strong>Pix</strong>.
+            A assinatura é recorrente e processada pela <strong>Stripe</strong>. Você escolhe entre <strong>mensal</strong> e <strong>anual</strong> — no anual você <strong>paga 10 meses</strong> (2 meses de desconto).
           </P>
           <Passos>
             <li>Na página <Btn>Planos</Btn>, use o botão <Btn>Mensal</Btn> ou <Btn>Anual · 2 meses grátis</Btn> para ver os valores.</li>
             <li>Clique em <Btn>Assinar</Btn> no plano escolhido.</li>
-            <li>No <strong>formulário seguro</strong> da Stripe (abre na própria página), escolha <strong>Cartão</strong> ou <strong>Pix</strong> e conclua.</li>
+            <li>Preencha o cartão no <strong>formulário seguro</strong> da Stripe, que abre na própria página.</li>
             <li>Pronto: você volta para a Pitangueira e o plano aparece em <Btn>Minha conta</Btn> em instantes.</li>
           </Passos>
           <Aviso tipo="nota" titulo="Pagamento seguro">
-            Os dados são digitados direto no formulário da Stripe; a Pitangueira não vê nem guarda o número do cartão.
-          </Aviso>
-          <Aviso tipo="nota" titulo="Pagar com Pix">
-            No Pix, você <strong>autoriza a recorrência no app do seu banco</strong> (Pix Automático). Diferente do cartão, a cobrança do Pix <strong>não é instantânea</strong>: a cada ciclo o banco avisa e debita em cerca de 3 dias. Você pode revogar a autorização no app do banco quando quiser.
+            Os dados do cartão são digitados direto no formulário da Stripe; a Pitangueira não vê nem guarda o número do cartão.
           </Aviso>
         </>
       ),

@@ -5,6 +5,12 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-01 — Produto & Código — PIX desabilitado por ora (retomar depois)
+- Decisão do Gabriel: **deixar o PIX desabilitado por enquanto** e ajustar com calma depois.
+- **Motivo:** no teste ao vivo, a autorização do mandato do Pix Automático foi recusada (`setup_attempt_failed` / `generic_decline`). A sessão de Checkout e a oferta do PIX funcionaram (o conserto do `amount_type` resolveu isso), mas a **aprovação do mandato no app do banco não foi concluída/aceita**. Falta investigar o fluxo de autorização — suspeita: o formulário **embutido** (Checkout Studio) confirma numa versão de cliente presa em `2026-03-25.dahlia` (anterior ao PIX recorrente); talvez precise de **Checkout hospedado** para o PIX.
+- **O que fiz para desligar:** revertido `lib/servidor/stripe.ts` (API de volta para `2026-03-25.dahlia`, sem `mandate_options`); revertida a doc `/docs` (volta a só cartão); e **desligado "Pagamentos recorrentes" do PIX** no painel do Stripe. Checkout volta ao estado conhecido (só cartão).
+- **Cartão segue normal.** Para RETOMAR o PIX: religar o recorrente no painel, rebumpar a API p/ ≥`2026-04-22.dahlia` e resolver a autorização do mandato (provável: Checkout hospedado p/ o PIX, ou cliente do Checkout Studio na versão nova).
+
 ## 2026-12-01 — Produto & Código — PIX na assinatura (Pix Automático)
 - Ativado pagamento por **PIX recorrente** na assinatura (além do cartão), via **Pix Automático**.
 - Código (`lib/servidor/stripe.ts`): versão da API Stripe 2026-03-25 → **2026-04-22.dahlia** (onde entrou o PIX recorrente) e `payment_method_options.pix.mandate_options` no Checkout (reference "Pitangueira <Plano>", amount = teto ~20% acima do valor do ciclo, amount_type `maximum`, payment_schedule `monthly`).

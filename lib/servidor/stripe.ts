@@ -11,11 +11,8 @@ import { TESTE_DIAS, type PlanoId } from "../planos";
  */
 
 const BASE = "https://api.stripe.com/v1";
-/**
- * Versão da API (Dahlia). 2026-04-22 é onde entrou o PIX recorrente (Pix Automático); precisamos dela para o
- * `mandate_options` do PIX na assinatura. Mantém o formulário embutido (Checkout Studio) funcionando.
- */
-const VERSAO_API = "2026-04-22.dahlia";
+/** Versão da API fixada pela integração de formulário embutido (Checkout Studio / Dahlia). */
+const VERSAO_API = "2026-03-25.dahlia";
 
 function chaveSecreta(): string {
   const k = process.env.STRIPE_SECRET_KEY;
@@ -109,10 +106,6 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
     billing_address_collection: "auto",
     phone_number_collection: { enabled: false },
     automatic_tax: { enabled: taxAtivo },
-    // PIX recorrente (Pix Automático) aparece ao lado do cartão (métodos dinâmicos; o PIX está ativado no painel do
-    // Stripe, inclusive "Pagamentos recorrentes"). Em modo "subscription" o Stripe DERIVA o mandato (valor e ciclo) da
-    // própria assinatura — não se passa mandate_options.amount/amount_type/payment_schedule (a API recusa). No teste
-    // grátis o mandato é criado sem cobrança; o nome no app do banco usa o nome do negócio ("Pitangueira").
     payment_method_collection: "always",
     submit_type: "auto",
     saved_payment_method_options: { payment_method_save: "enabled" },

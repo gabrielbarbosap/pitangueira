@@ -39,8 +39,8 @@
 
 - **Stripe** em modo **produção (live)**. Chaves e price IDs nas env da Vercel
   (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`…).
-  Integração dep-free em `lib/servidor/stripe.ts`; rotas em `app/api/assinatura/*`. Versão da API: `2026-04-22.dahlia`.
-- **Métodos de pagamento**: **cartão** e **PIX recorrente (Pix Automático)**. No painel do Stripe o PIX está habilitado com "Pagamentos recorrentes" ligado. O PIX não cobra na hora: a cada ciclo o banco avisa e debita em ~3 dias (fica `processing`); por isso o paywall tolera essa janela via status "atrasada"/carência.
+  Integração dep-free em `lib/servidor/stripe.ts`; rotas em `app/api/assinatura/*`. Versão da API: `2026-03-25.dahlia`.
+- **Métodos de pagamento**: **só cartão** por enquanto. O **PIX recorrente (Pix Automático) está PARADO** — foi ativado e desligado no mesmo dia (2026-12-01), porque a autorização do mandato foi recusada no teste ao vivo. No painel do Stripe, "Pagamentos recorrentes" do PIX está **desligado**. Para retomar, ver o registro de 2026-12-01 em `contexto/registro.md`.
 - Dados legais do responsável (pessoa física, CPF): `lib/empresa.ts` (aparecem nos Termos, que são públicos).
 
 ## Stack técnica (resumo)
