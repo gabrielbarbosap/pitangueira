@@ -17,6 +17,13 @@
 - **Instagram**: @pitangueiraapp — perfil profissional, foto e bio prontos. Link na bio: www.pitangueira.app.
 - **Facebook**: página criada (URL a confirmar e anotar aqui). Vale vincular ao Instagram no Meta Business Suite.
 
+## Ferramentas de criação de conteúdo (Conteúdo/Anúncios)
+
+- **Skills de criação** instaladas em `.claude/skills/` (reels, carrosséis, motion). Grátis, menos `reels-sem-aparecer`, que exige **Higgsfield** (pago, ~15–60 créditos/reel).
+- **Toolchain local** (PC do Gabriel, Windows): Node 22, Playwright 1.65, ffmpeg/ffprobe 9.1, Python 3.12.10, `npx hyperframes`. Suficiente pra renderizar carrosséis e reels grátis.
+- **ElevenLabs** — conta do Gabriel no **plano gratuito**, usada p/ gerar **voz (narração)** de reels. ⚠️ Conferir termos do plano free quanto a uso comercial/atribuição antes de postar na marca.
+- **Higgsfield** (pago) e **MiniMax H3** (pago): só se optarmos por geração de imagem/voz/vídeo por IA — exigem chave do Gabriel e mostrar custo antes.
+
 ## Rastreamento e análise
 
 - **Google Analytics 4 (GA4)** — ID da métrica: `G-K06JDX4G9X` (env `NEXT_PUBLIC_GA_ID`).
@@ -32,7 +39,8 @@
 
 - **Stripe** em modo **produção (live)**. Chaves e price IDs nas env da Vercel
   (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_*`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`…).
-  Integração dep-free em `lib/servidor/stripe.ts`; rotas em `app/api/assinatura/*`.
+  Integração dep-free em `lib/servidor/stripe.ts`; rotas em `app/api/assinatura/*`. Versão da API: `2026-04-22.dahlia`.
+- **Métodos de pagamento**: **cartão** e **PIX recorrente (Pix Automático)**. No painel do Stripe o PIX está habilitado com "Pagamentos recorrentes" ligado. O PIX não cobra na hora: a cada ciclo o banco avisa e debita em ~3 dias (fica `processing`); por isso o paywall tolera essa janela via status "atrasada"/carência.
 - Dados legais do responsável (pessoa física, CPF): `lib/empresa.ts` (aparecem nos Termos, que são públicos).
 
 ## Stack técnica (resumo)

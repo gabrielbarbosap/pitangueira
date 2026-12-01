@@ -5,6 +5,98 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-01 — Produto & Código — PIX na assinatura (Pix Automático)
+- Ativado pagamento por **PIX recorrente** na assinatura (além do cartão), via **Pix Automático**.
+- Código (`lib/servidor/stripe.ts`): versão da API Stripe 2026-03-25 → **2026-04-22.dahlia** (onde entrou o PIX recorrente) e `payment_method_options.pix.mandate_options` no Checkout (reference "Pitangueira <Plano>", amount = teto ~20% acima do valor do ciclo, amount_type `maximum`, payment_schedule `monthly`).
+- Dashboard Stripe (produção): PIX já estava habilitado; **liguei "Pagamentos recorrentes"** no PIX.
+- Paywall/webhook **não precisou mudar**: a janela de ~3 dias de processamento do PIX cai em `past_due` → status "atrasada" com carência até o fim do período → `planoEfetivo` mantém o acesso.
+- Doc do usuário atualizada (`/docs` planos-e-assinatura: cartão ou Pix + nota do Pix Automático).
+- **Observações/pendências:** cobrança do PIX não é instantânea (aviso do banco + ~3 dias, fica `processing`); `payment_schedule` fixo em "monthly" (serve pra mensal e anual, por ser a frequência máxima); **não tratamos `mandate.updated`** (revogação) — o acesso se ajusta sozinho pelo status da assinatura; **falta testar o fluxo ao vivo** (precisa de um banco BR com Pix).
+
+## 2026-12-01 — Conteúdo — Reposts corrigidos + 4 posts novos + perfil
+- **Reposts corrigidos (padrão centralizado), publicados no @pitangueiraapp:** "5 erros", "caderninho→PDF (AMADOR)" e "A plataforma (A OBRA INTEIRA)". Todos refeitos com composição centralizada e conferidos na grade (nada cortado). Legendas com corpo SEO + 6 hashtags.
+  - Achado: alguns MP4s do caderninho tinham vindo **corrompidos** (slide-01 e slide-04: "moov atom not found" / 48 bytes). Sempre **conferir com ffprobe** antes de subir. Re-renderizados.
+  - **Plataforma refeito:** removido o cabeçalho esquerda/direita (vazava na borda), telas do app centralizadas ≤760px (left/right ~170), slide-06 compactado (tirado o botão) pra não cobrir o rodapé. 8 vídeos em `marketing/carrossel-plataforma/resultados/`.
+- **4 posts NOVOS criados e renderizados (vivos), prontos:**
+  1. `carrossel-largue-planilha` — manifesto "Largue a planilha" (por que a planilha trava a obra). **PUBLICADO hoje.**
+  2. `carrossel-codigo-cliente` — "O código do cliente" (diferencial: cliente acompanha sem cadastro). **Pronto, falta postar.**
+  3. `carrossel-orcamento-fecha` — "O orçamento que fecha mais rápido" (dicas). **Pronto, falta postar.**
+  4. `carrossel-reforma-custos` — "Os custos esquecidos da reforma". **Pronto, falta postar.**
+  - Cada um: 7 slides (capa·hold·4 cards·payoff), padrão CARD centralizado, legenda SEO + 6 hashtags em `legenda.txt`, vídeos em `resultados/slide-01..07.mp4`.
+  - **Gerador** dos slides a partir de uma spec JSON: `scratchpad/gera-carrossel.mjs` + `spec-*.json` (efêmero; o que vale são os HTML já escritos em cada `src/slides/`). Render: `cues` → `scripts/musica.py` → `render.mjs video all`, com `PLAYWRIGHT_DIR` apontando pro projeto 5-erros (tem o node_modules/playwright) e `PYTHONUTF8=1`.
+- **Instagram (autorizado pelo Gabriel — "faça o que mais precisa"):** publicados TODOS os **7** carrosséis do lançamento. Grade final (topo→base): OS CUSTOS ESQUECIDOS · FECHA MAIS RÁPIDO · O CÓDIGO DO CLIENTE · LARGUE A PLANILHA · A OBRA INTEIRA (plataforma) · AMADOR (caderninho) · 5 ERROS. Todos centralizados, nada cortado, legendas com SEO + 6 hashtags. Perfil marca "7 posts".
+  - "5 sinais" **reposto** (a pedido do Gabriel) — grade final com **8 posts**, topo→base: 5 SINAIS · OS CUSTOS ESQUECIDOS · FECHA MAIS RÁPIDO · O CÓDIGO DO CLIENTE · LARGUE A PLANILHA · A OBRA INTEIRA · AMADOR · 5 ERROS.
+- **Perfil "bonito e organizado":** a GRADE agora está coesa e na marca (todos centralizados). Bio já boa (143/150), logo ok.
+  - **Destaques:** capas branded prontas em `marketing/perfil-destaques/` (▶ Comece · R$ Orçamento · PDF Cobrança · { } Cliente, 1080×1920). **Não dá pra criar destaque pelo navegador:** o menu Criar web desta conta não tem "Story" e a lista de stories do "Novo destaque" vem vazia. Destaques (e o campo **Nome** pesquisável + **links** extras) só pelo **app do celular**.
+
+## 2026-11-30 — Conteúdo — Correção de TAMANHO (centralizado) + repost
+- Os 2 posts ("5 erros" e "5 sinais") foram **apagados** no Instagram (a pedido do Gabriel).
+- Causa do problema: na GRADE o Instagram recorta pelas **laterais** (tile ~3:4); as palavras grandes encostavam na borda e cortavam. A zona segura anterior só cuidava de topo/rodapé.
+- **PADRÃO DEFINITIVO DE TAMANHO:** composição **centralizada** (title/texto `text-align:center`, left/right ~130–150px), **títulos menores**; nada encosta nas bordas. Testado em 4:5, 1:1 e 3:4 — `marketing/carrossel-sinais-prejuizo/resultados/teste-tamanho.png` e `teste-corte-3x4.png`. Aplicar isso em TODO carrossel.
+- **"5 sinais" reposto já corrigido** (confirmado na grade: nada cortado). Legenda com SEO + 6 hashtags.
+- **Pendente:** refazer os outros carrosséis (5 erros, caderninho→PDF, plataforma) com a mesma centralização e repostar.
+
+## 2026-11-30 — Conteúdo de redes sociais — 2º post publicado + ZONA SEGURA
+- Publicado o 2º post do @pitangueiraapp: carrossel VIVO **"5 sinais de que a sua obra está dando prejuízo"** (8 vídeos) com **legenda SEO + 6 hashtags moderadas**. Confirmado no perfil (2 posts). Via navegador, autorizado pelo Gabriel.
+- **PADRÃO NOVO — ZONA SEGURA (vale p/ todos os carrosséis daqui pra frente):** canvas 4:5 (1080×1350), mas cabeçalho, título, conteúdo e rodapé todos dentro do **quadrado central [y 135–1215]**, com margem lateral ~96px. Assim nada é cortado nem na miniatura/grade (corte 1:1). Projeto: `marketing/carrossel-sinais-prejuizo`. Comprovado com teste de corte 1:1 (`resultados/teste-corte-1x1.png`). Mecânica: `cab.style.top='172px'`, rodapé via `K.place(...,{base:1188})`, `cabMeio:' '` pra não vazar "NOME".
+- Análise da home: post **aberto** fica perfeito (4:5, nada cortado); risco era só a miniatura — resolvido pela zona segura.
+- SEO/legenda: legenda completa (texto + CTA) **e** hashtags; usar hashtags com moderação (~6).
+
+## 2026-11-30 — Conteúdo de redes sociais — Pacote semanal (semana ISO 49)
+- Tarefa agendada `pitangueira-conteudo-semanal`. Tema: **"O cliente acompanha a obra"**; ângulo: "a obra anda, mas quem não vê acha que parou".
+- Gerados carrossel (6 slides) + legenda, roteiro de reel, story e e-mail. Entregues **só na conversa da tarefa** (não salvos em `marketing/`, nada publicado nem enviado).
+- **Pendente:** revisão e publicação manual. Conferir o link da bio: o registrado é `www.pitangueira.app`, e o CTA do pacote aponta para `/campanha`.
+
+## 2026-11-27 — Conteúdo de redes sociais — 1º POST PUBLICADO
+- **Primeiro post do @pitangueiraapp publicado:** carrossel vivo "5 erros que estouram o orçamento" (9 vídeos) + legenda. Confirmado no perfil (1 post).
+- Feito via navegador (Claude in Chrome), com a conta já logada e **autorização explícita do Gabriel** ("pode fazer"). Exceção pontual à regra "a sessão não publica" — autorizada pelo dono só para esta ação; o padrão segue sendo entregar pronto e o Gabriel postar.
+- Perfil conferido: bio e link já estavam bons (não alterei). Nome pesquisável e links extras só editam pelo app no celular.
+
+## 2026-11-26 — Conteúdo de redes sociais — Ajuste de perfil + plano do 1º post
+- Guia em `marketing/instagram-perfil-e-primeiro-post.md`: otimização do perfil (nome pesquisável, bio ≤150, categoria, link, destaques) e plano do primeiro post.
+- Recomendado estrear com o carrossel "5 erros do orçamento" (passo a passo de postagem + legenda prontos).
+- A sessão NÃO loga nem publica: entrega pronto; Gabriel aplica o ajuste e posta. Capas de destaque podem ser criadas a pedido.
+
+## 2026-11-26 — Conteúdo de redes sociais — Reel de recurso "O código do cliente"
+- Reel vertical 9:16, 16s, em `marketing/reel-codigo-cliente/` (HyperFrames, reaproveitou telas/átomos do reel de produto).
+- Foco no diferencial do acompanhamento: hook dos balões "e aí, como tá a obra?" → "Manda um código" → tela do código (ABC123) → linha do tempo preenchendo (drop) → soco "Agora o cliente já sabe" → lockup.
+- Trilha + SFX sintetizados (pop de mensagem, dings da timeline, impacto no soco). check passou (0 erros).
+- Entregue: `resultados/reel-codigo-cliente.mp4` (e `hf/renders/`), `CONCEITO.md`. **Pendente:** revisão e publicação manual.
+
+## 2026-11-26 — Conteúdo de redes sociais — Carrossel VIVO "A plataforma" (panorama, telas)
+- Carrossel-panorama institucional em `marketing/carrossel-plataforma/` (a pedido: mais diferenciais, tom profissional, **com telas do sistema**).
+- 8 slides: capa, tese, e 5 recursos cada um com a tela recriada da UI real (orçamento vivo, andamento por etapa, cobrança em PDF, acompanhamento por código, app no celular) + payoff "TESTE GRÁTIS".
+- Átomos de UI do app em `src/kit/app.css` (reaproveitável). Entregue: `resultados/estatico/*.png`, `resultados/slide-NN.mp4` (8 vivos, loop, −14 LUFS), `legenda.txt`, `folha.png`, `BRIEF.md`.
+- Testes do vivo OK (quadro 0 = PNG, loop fecha). **Pendente:** revisão e publicação manual.
+- Nota técnica: scripts Python do motor precisam de `PYTHONUTF8=1` quando há acento nos cues (ex.: "GRÁTIS").
+
+## 2026-11-26 — Conteúdo de redes sociais — Carrossel VIVO "do caderninho ao PDF"
+- 2º carrossel (cobrança profissional) em `marketing/carrossel-caderninho-pdf/`, mesmo motor/marca do 1º.
+- 8 slides (teardown antes×depois: O Papel, O Detalhe, O Pagamento, O Registro) + virada + payoff → teste grátis.
+- Entregue: `resultados/estatico/*.png`, `resultados/slide-NN.mp4` (8 vivos com SFX+música, loop, −14 LUFS), `legenda.txt`, `folha.png`, `BRIEF.md`.
+- Testes do vivo OK (quadro 0 = PNG, loop fecha, 1080×1350 AAC). **Pendente:** revisão e publicação manual (subir os 8 MP4 na ordem, sem música por cima).
+
+## 2026-11-26 — Conteúdo de redes sociais — Reel de produto "a interface narra"
+- Reel vertical 9:16, 16s, em `marketing/reel-produto-pitangueira/` (skill `showreel-interface` + motor HyperFrames).
+- UI do app recriada em código (telas de orçamento e do código do cliente, logo oficial); hook "obra na planilha" → orçamento vivo → código do cliente (drop) → soco "Largue a planilha" → lockup com teste grátis.
+- Trilha + SFX sintetizados (numpy, 120 BPM, drop em 7,5s, −14 LUFS). Sem Higgsfield.
+- `hyperframes check` passou (0 erros); restam avisos de safe zone (chips/etiquetas perto das bordas do Reels — ajustáveis se incomodar).
+- Entregue: `resultados/reel-pitangueira.mp4` (e em `hf/renders/`), `CONCEITO.md`, cards em `resultados/card-*.png`.
+- **Pendente:** revisão do Gabriel e publicação manual.
+
+## 2026-11-26 — Conteúdo de redes sociais — Carrossel VIVO "5 erros do orçamento"
+- Primeiro carrossel produzido (skill `criador-de-carrosseis-simples`) em `marketing/carrossel-5-erros-orcamento/`.
+- 9 slides (capa · hold · 5 erros · virada · payoff), paleta da marca, sem rosto, **0 crédito Higgsfield**.
+- Entregues: `resultados/estatico/slide-NN.png` (estáticos), `resultados/slide-NN.mp4` (9 vivos com SFX+música em loop, −14 LUFS), `resultados/preview-completo.mp4` (os 9 em sequência), `legenda.txt`, `folha.png`, `BRIEF.md`, `STORYBOARD.md`.
+- Testes do vivo OK: quadro 0 = PNG (0 px), loop fecha (0 px), 1080×1350 + AAC 48kHz.
+- **Pendente:** revisão do Gabriel e publicação manual (não publicamos nada). Pra postar no Instagram: subir os 9 MP4 na ordem, sem música do app por cima.
+
+## 2026-11-25 — Conteúdo de redes sociais — Setup de criação (reels/carrossel)
+- Instaladas 11 skills de criação em `.claude/skills/` (reels/carrossel/motion): `criador-de-carrosseis-simples`, `reels-sem-aparecer` (+4 atalhos), `showreel-interface`, `claude-video`, `motion-por-referencia`, `motion-3d-por-referencia`, `referencia`, `prompts-de-motion`, `motion-graphics`, `loop-de-design`, `reel`.
+- Mapeado **grátis vs. pago**: só `reels-sem-aparecer` exige **Higgsfield** (pago). As demais rodam grátis; `showreel-interface`/`claude-video` fazem reel faceless narrado grátis usando **ElevenLabs (plano free do Gabriel)** p/ voz + trilha royalty-free.
+- Toolchain de vídeo instalado no PC (winget): **ffmpeg/ffprobe 9.1** e **Python 3.12.10 + pip**. Já tinha Node 22, Playwright 1.65, git. `hyperframes` baixa no 1º `npx`.
+- Rascunhados (em chat, ainda **não salvos em `marketing/`**): calendário editorial de 2 semanas + 3 primeiros posts. A revisar e salvar em `marketing/` quando aprovados.
+
 ## 2026-11-25 — Produto & Código
 - Criada a pasta `contexto/` como fonte única de verdade e documentação entre sessões
   (README, produto-e-marca, contas-e-ferramentas, sessoes, este registro).

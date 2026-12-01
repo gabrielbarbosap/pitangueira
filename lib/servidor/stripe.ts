@@ -1,8 +1,8 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ErroServidor } from "./firebaseAdmin";
-import type { Ciclo } from "../precos";
-import { TESTE_DIAS, type PlanoId } from "../planos";
+import { PRECO_MENSAL, precoAnualTotal, type Ciclo } from "../precos";
+import { PLANOS, TESTE_DIAS, type PlanoId } from "../planos";
 
 /**
  * Acesso ao Stripe SÓ NO SERVIDOR e SEM DEPENDÊNCIAS (mesmo estilo do `firebaseAdmin.ts`): fala com a REST API do Stripe
@@ -11,8 +11,11 @@ import { TESTE_DIAS, type PlanoId } from "../planos";
  */
 
 const BASE = "https://api.stripe.com/v1";
-/** Versão da API fixada pela integração de formulário embutido (Checkout Studio / Dahlia). */
-const VERSAO_API = "2026-03-25.dahlia";
+/**
+ * Versão da API (Dahlia). 2026-04-22 é onde entrou o PIX recorrente (Pix Automático); precisamos dela para o
+ * `mandate_options` do PIX na assinatura. Mantém o formulário embutido (Checkout Studio) funcionando.
+ */
+const VERSAO_API = "2026-04-22.dahlia";
 
 function chaveSecreta(): string {
   const k = process.env.STRIPE_SECRET_KEY;
@@ -97,6 +100,10 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
   // automatic_tax exige o Stripe Tax ativo e um endereço/CPF do cliente. Fica ligado por padrão (como no Checkout
   // Studio); STRIPE_AUTOMATIC_TAX=0 desliga caso o Stripe Tax ainda não esteja configurado.
   const taxAtivo = process.env.STRIPE_AUTOMATIC_TAX !== "0";
+  // Teto do mandato do PIX Automático (recorrente): o MÁXIMO que pode ser cobrado por ciclo. Deixamos ~20% de folga
+  // sobre o valor do plano, para eventuais ajustes de preço. amount_type "maximum" = autoriza até esse valor.
+  const valorCiclo = d.ciclo === "anual" ? precoAnualTotal(d.plano) : PRECO_MENSAL[d.plano];
+  const tetoPix = Math.max(50, Math.ceil((valorCiclo * 1.2) / 100) * 100); // centavos, arredondado p/ real; mín. R$0,50
   const params: Record<string, unknown> = {
     ui_mode: "form",
     mode: "subscription",
@@ -107,6 +114,19 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
     phone_number_collection: { enabled: false },
     automatic_tax: { enabled: taxAtivo },
     payment_method_collection: "always",
+    // PIX recorrente (Pix Automático): o cliente autoriza um mandato no app do banco. O PIX aparece ao lado do cartão
+    // (métodos dinâmicos; é preciso ativar o PIX no painel do Stripe). payment_schedule "monthly" é a frequência
+    // MÁXIMA permitida — cobrar menos vezes (plano anual) é aceito. No teste grátis o mandato é criado sem cobrança.
+    payment_method_options: {
+      pix: {
+        mandate_options: {
+          reference: `Pitangueira ${PLANOS[d.plano].nome}`,
+          amount: tetoPix,
+          amount_type: "maximum",
+          payment_schedule: "monthly",
+        },
+      },
+    },
     submit_type: "auto",
     saved_payment_method_options: { payment_method_save: "enabled" },
     integration_identifier: "custom_embedded_web_0001",

@@ -39,4 +39,5 @@ acompanhando a obra por um código — tudo num só lugar.
 - ✅ Next.js atualizado para 16.4.6 (correção de segurança).
 - ✅ Rastreamento: GA4 + Pixel da Meta com consentimento de cookies (LGPD).
 - ✅ Google Search Console verificado + sitemap enviado.
-- ⏳ Próximos: primeiros posts, campanha de anúncios, blog/SEO de conteúdo, onboarding.
+- ✅ **1º post publicado** no Instagram (carrossel "5 erros do orçamento"). Mais 4 peças prontas em `marketing/` para publicar.
+- ⏳ Próximos: publicar as demais peças, campanha de anúncios, blog/SEO de conteúdo, onboarding.
