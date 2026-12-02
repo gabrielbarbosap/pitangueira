@@ -5,6 +5,35 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-02 — Publicidade & Código — Rastreamento de conversão para os anúncios (Pixel padrão + Conversions API)
+- **Motivo:** a campanha precisa otimizar por "início do teste", mas esse evento não chegava à Meta — o Pixel só tinha
+  `assinatura_iniciada` (checkout aberto, custom) e não havia Conversions API. Além disso tudo era `trackCustom`.
+- **O que entrou (código, nesta sessão):**
+  - **Eventos padrão da Meta no navegador** (`lib/analytics.ts` novo `trackPadrao`, com `eventID` p/ dedup):
+    `ViewContent` em /planos (`PlanosTela.tsx`), `InitiateCheckout` ao abrir o checkout (`AssinarTela.tsx`),
+    `StartTrial` na tela de retorno do checkout (`RetornoTela.tsx`, `event_id = trial_<session_id>`).
+  - **Conversions API (servidor)** — novo `lib/servidor/metaCapi.ts` (dep-free, hash SHA-256 de e-mail/uid, nunca lança).
+    Disparada do webhook do Stripe (`app/api/assinatura/webhook/route.ts`): **StartTrial** em `checkout.session.completed`
+    quando a assinatura está `trialing` (dedup com o navegador pelo mesmo `event_id`); **Purchase** em `invoice.paid`/
+    `invoice.payment_succeeded` com `amount_paid > 0` (valor em BRL; a fatura R$0 do início do teste é ignorada;
+    dedup por `event_id` = id da fatura).
+  - **Correspondência (match quality):** `AssinarTela` captura `_fbp`/`_fbc` (e monta `_fbc` do `fbclid` da URL se faltar)
+    e manda no POST do checkout; a rota (`app/api/assinatura/checkout/route.ts`) lê IP (`x-forwarded-for`) e User-Agent;
+    `lib/servidor/stripe.ts` guarda tudo na **metadata** da sessão e da assinatura para o webhook reenviar.
+  - **LGPD:** os identificadores (fbp/fbc/IP/UA/e-mail) **só são guardados/enviados com consentimento** (`mkt_consent`);
+    sem "Aceitar", nada é guardado nem enviado — igual ao Pixel/GA de hoje. Nota de transparência adicionada em
+    `/docs` (privacidade, seção Cookies).
+  - **Env:** novas `META_CAPI_TOKEN` e `META_CAPI_TEST_EVENT_CODE` em `.env.local.example` (reaproveita o Pixel ID).
+- **Build:** `npm run build` e `npx tsc --noEmit` — CONFERIR no fim da sessão (ver status). Nada publicado/subido.
+- **⏳ PENDENTE do Gabriel (painel, não dá por código):**
+  1. **Gerar o token do CAPI**: Gerenciador de Eventos → Pixel `1160050627002685` → Configurações → Conversions API →
+     "Gerar token de acesso". Cadastrar na **Vercel** como `META_CAPI_TOKEN` e **redeploy**.
+  2. **Verificar o domínio** `pitangueira.app` no Business Manager e, na **Medição de Eventos Agregados (AEM)**,
+     priorizar `StartTrial` como evento nº 1.
+  3. **Validar** no "Testar eventos" (pode usar `META_CAPI_TEST_EVENT_CODE` temporário) que `StartTrial` e `Purchase`
+     chegam e **deduplicam** (sem contar em dobro com o Pixel).
+  4. Depois disso, trocar a campanha de **Tráfego** para **Conversões (início do teste = StartTrial)**.
+
 ## 2026-12-02 — Produto & Código — Cancelar plano durante o teste grátis
 - **Bug corrigido:** o botão **"Gerenciar assinatura"** (Minha conta → "Seu plano", que abre o portal da Stripe para trocar/cancelar) só aparecia para assinante pagante (`origem === "assinatura"`). Durante o **teste grátis** (`origem === "teste"`) ele sumia — mas o texto do teste mandava "cancele antes em 'Gerenciar assinatura'". Quem estava no teste não achava onde cancelar antes da 1ª cobrança.
 - **Ajuste:** `app/components/plano/PlanoConta.tsx` passa a mostrar o botão também no teste (`assinatura` **ou** `teste`). O portal da Stripe cancela normalmente uma assinatura em teste (só precisa do `stripeCustomerId`, que já existe no teste).
@@ -23,6 +52,27 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 - Doc do usuário atualizada (`/docs` planos-e-assinatura: cartão ou Pix + nota do Pix Automático).
 - **Observações/pendências:** cobrança do PIX não é instantânea (aviso do banco + ~3 dias, fica `processing`); `payment_schedule` fixo em "monthly" (serve pra mensal e anual, por ser a frequência máxima); **não tratamos `mandate.updated`** (revogação) — o acesso se ajusta sozinho pelo status da assinatura; **falta testar o fluxo ao vivo** (precisa de um banco BR com Pix).
 - **Correção (mesmo dia):** o 1º deploy quebrou o checkout — em modo `subscription` a Stripe **não aceita** `mandate_options.amount/amount_type/payment_schedule` (ela deriva o mandato da própria assinatura). Removido o bloco `payment_method_options.pix` do Checkout; o PIX continua aparecendo (métodos dinâmicos) e o Stripe cuida do mandato. Checkout restaurado.
+
+## 2026-12-02 — Publicidade — 1º reel de tráfego pago (criativo pronto)
+- Plano completo da 1ª campanha paga em `marketing/anuncio-reel-trafego-pago.md` (objetivo, público, oferta, destino, mensuração, roteiro).
+- **Decisões do Gabriel:** ângulo = "Largue a planilha + prejuízo"; objetivo = Tráfego→Conversões; oferta = teste grátis 5 dias (com cartão) → pitangueira.app.
+- **Criativo produzido:** `marketing/reel-anuncio-trafego/` — reel 9:16 ~25,6s (lento/legível, capa branca), estrutura de anúncio: hook "SUA OBRA DÁ LUCRO?" → "A planilha não aguenta" → orçamento vivo → código do cliente → "Largue a planilha" → oferta + "Toque em Saiba mais". Feito copiando o `reel-produto-pitangueira/hf` e trocando os frames 01/02/06 (mantém áudio em sync); render via `npx hyperframes@0.9.99 render`, depois desacelerado 1.6× (ffmpeg). Entregáveis: `resultados/reel-anuncio.mp4` (+ `-orig.mp4`), `capa-reel.png` (branca "SUA OBRA DÁ LUCRO?"), `legenda.txt` (primary text + headline + CTA + UTM).
+- **Locução adicionada** (a pedido do Gabriel): `resultados/reel-anuncio-voz.mp4` (versão final do anúncio, com voz). Voz neural grátis **Microsoft edge-tts** (`pt-BR-AntonioNeural`, rate +10%) — NÃO tinha chave da ElevenLabs, então usei edge-tts (instalar: `pip install edge-tts`; clips em `vo/vo-1..6.mp3`). Mix: música da trilha abaixada a 0.30 + VO a 1.1 alinhada às cenas (adelay) + alimiter, via ffmpeg. `reel-anuncio.mp4` (sem voz) segue como alternativa.
+- **NÃO publicado/subido:** a campanha é o Gabriel quem sobe no Gerenciador (verba/billing são dele; a sessão não gasta em anúncio).
+
+## 2026-12-02 — Conteúdo — 2 Reels publicados
+- Publicados os **2 reels** que já estavam prontos (9:16, 16s, HyperFrames, sem rosto, "a interface narra"):
+  1. **reel-produto-pitangueira** — "A obra inteira não cabe numa planilha" (orçamento vivo + código + cobrança). Payoff "Largue a planilha."
+  2. **reel-codigo-cliente** — "E aí, como tá a obra?" → o cliente acompanha por um código. Payoff "Agora o cliente já sabe."
+- MP4s em `marketing/reel-*/resultados/`; legendas (SEO + 6 hashtags) escritas agora em `legenda.txt` de cada. Confirmados frame a frame antes de postar (ffmpeg).
+- No upload de reel: **escolher proporção 9:16** (NÃO 4:5) pra manter o vertical cheio; o Instagram publica como Reel ("Seu reel foi compartilhado").
+- **CAPA do reel (importante):** o reel começa no hook escuro, então a miniatura padrão da grade fica **preta/feia**. Sempre definir a capa na etapa **"Editar" → "Foto da capa" → "Selecionar do computador"** (envia um PNG 1080×1920 no `file-input` oculto). Gerador: `scratchpad/render-reel-capas.mjs` + `reel-produto-pitangueira/_capa-reel.html`; PNGs em `marketing/reel-*/capa-reel.png`.
+- Conferido: eram 2 reels distintos (não duplicou); pareciam iguais só porque as 2 miniaturas estavam pretas.
+- **Feedback do Gabriel sobre capa de reel:** NÃO usar selo "REEL · 15s" nem "em X segundos" — a capa tem que ser **chamativa, com gancho que fala direto com o público**. Ganchos aprovados: produto = **"CHEGA DE PLANILHA"** / "A obra inteira num app só."; código = **"O CLIENTE TE LIGA DEMAIS?"** / "Ele acompanha a obra por um código."
+- **REGRA: capa de reel é SEMPRE fundo BRANCO/claro** (não escuro). Ajuste em `_capa-reel.html` via `dark=0`.
+- **REGRA: reel tem que ser mais LENTO**, com tempo pra ler o que está na tela. A trilha tem SFX/drop sincronizados nos cortes e NÃO há gerador de áudio no projeto — então desacelerar frame a frame quebraria o som. Solução usada: **desacelerar o reel inteiro uniformemente com ffmpeg** (`setpts=1.6*PTS` no vídeo + `atempo=0.625` no áudio, `-r 30`), mantendo vídeo e áudio em sync. 16s → ~25,6s. Original guardado em `resultados/*-orig.mp4`. Para refazer com outro fator, partir do `-orig.mp4`.
+- Os reels foram repostados várias vezes até: capa branca + gancho + ritmo lento. Versão final no ar.
+- Obs.: o campo **Nome** do perfil já aparece como "Pitangueira • Gestão de Obras" (pesquisável) — provavelmente ajustado pelo Gabriel no app.
 
 ## 2026-12-01 — Conteúdo — Reposts corrigidos + 4 posts novos + perfil
 - **Reposts corrigidos (padrão centralizado), publicados no @pitangueiraapp:** "5 erros", "caderninho→PDF (AMADOR)" e "A plataforma (A OBRA INTEIRA)". Todos refeitos com composição centralizada e conferidos na grade (nada cortado). Legendas com corpo SEO + 6 hashtags.

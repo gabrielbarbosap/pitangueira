@@ -90,6 +90,15 @@ export interface DadosCheckout {
   origem: string;
   /** Se o arquiteto já é um cliente no Stripe, reaproveita (evita cliente duplicado). */
   customerId?: string;
+  /**
+   * Identificadores de marketing (Conversions API da Meta), guardados na metadata para o webhook reenviar a conversão.
+   * Só são guardados quando `consentimento` é true (LGPD). Ver `lib/servidor/metaCapi.ts`.
+   */
+  consentimento?: boolean;
+  fbp?: string;
+  fbc?: string;
+  ip?: string;
+  userAgent?: string;
 }
 
 /** Cria a sessão de Checkout do formulário embutido e devolve o `client_secret` para o cliente montar o form. */
@@ -97,6 +106,17 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
   // automatic_tax exige o Stripe Tax ativo e um endereço/CPF do cliente. Fica ligado por padrão (como no Checkout
   // Studio); STRIPE_AUTOMATIC_TAX=0 desliga caso o Stripe Tax ainda não esteja configurado.
   const taxAtivo = process.env.STRIPE_AUTOMATIC_TAX !== "0";
+  // Metadata de marketing (CAPI). `mkt_consent` sempre vai; os identificadores só com consentimento (LGPD). A metadata
+  // da ASSINATURA serve ao evento Purchase (fatura paga); a da SESSÃO serve ao StartTrial (fim do checkout) e leva
+  // também IP/User-Agent da hora da ação, para melhor correspondência.
+  const mktSub: Record<string, string> = { mkt_consent: d.consentimento ? "1" : "0" };
+  const mktSes: Record<string, string> = { mkt_consent: d.consentimento ? "1" : "0" };
+  if (d.consentimento) {
+    if (d.fbp) mktSub.mkt_fbp = mktSes.mkt_fbp = d.fbp.slice(0, 480);
+    if (d.fbc) mktSub.mkt_fbc = mktSes.mkt_fbc = d.fbc.slice(0, 480);
+    if (d.ip) mktSes.mkt_ip = d.ip.slice(0, 480);
+    if (d.userAgent) mktSes.mkt_ua = d.userAgent.slice(0, 480);
+  }
   const params: Record<string, unknown> = {
     ui_mode: "form",
     mode: "subscription",
@@ -110,8 +130,8 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
     submit_type: "auto",
     saved_payment_method_options: { payment_method_save: "enabled" },
     integration_identifier: "custom_embedded_web_0001",
-    subscription_data: { trial_period_days: TESTE_DIAS, metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo } },
-    metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo },
+    subscription_data: { trial_period_days: TESTE_DIAS, metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo, ...mktSub } },
+    metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo, ...mktSes },
   };
   if (d.customerId) params.customer = d.customerId;
   else params.customer_email = d.email;

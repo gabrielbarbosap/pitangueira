@@ -1,13 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
+import { trackPadrao } from "@/lib/analytics";
 import { Logo } from "../Logo";
 import { classeBotao } from "../ui/Botao";
 
 /** Página de retorno do Checkout: o Stripe manda a pessoa para cá depois do pagamento. Quem libera o plano é o webhook. */
 export function RetornoTela() {
-  const temSessao = !!useSearchParams().get("session_id");
+  const sessionId = useSearchParams().get("session_id");
+  const temSessao = !!sessionId;
+  const disparado = useRef(false);
+
+  // Início do teste (cartão cadastrado): dispara o StartTrial no navegador. O mesmo evento sai do servidor (webhook)
+  // com o mesmo event_id (`trial_<session_id>`) — a Meta deduplica e conta uma vez só.
+  useEffect(() => {
+    if (!sessionId || disparado.current) return;
+    disparado.current = true;
+    trackPadrao("StartTrial", { content_name: "teste_5_dias", currency: "BRL" }, `trial_${sessionId}`);
+  }, [sessionId]);
   return (
     <div className="grade flex min-h-dvh flex-col">
       <header className="rounded-b-[32px] bg-pitanga pb-8 pt-4 text-white">

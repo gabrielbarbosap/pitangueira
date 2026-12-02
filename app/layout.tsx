@@ -66,7 +66,11 @@ export const metadata: Metadata = {
     },
   },
   appleWebApp: { capable: true, title: SITE_NOME, statusBarStyle: "default" },
-  verification: { google: "qqbsJn6FjZXN1EVCXLQhU6xDA-DII8mWGOqsDfcIBOs" },
+  verification: {
+    google: "qqbsJn6FjZXN1EVCXLQhU6xDA-DII8mWGOqsDfcIBOs",
+    // Verificação de domínio da Meta (Business Manager → Domínios). Metatag pública, aparece no HTML.
+    other: { "facebook-domain-verification": "vjmnb69bfyxujmzywpp1wudsoedflh" },
+  },
 };
 
 export const viewport: Viewport = {

@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth";
-import { track } from "@/lib/analytics";
+import { track, trackPadrao } from "@/lib/analytics";
+import { useConsentimento } from "@/lib/consentimento";
 import { ORDEM_PLANOS, PLANOS, TESTE_DIAS, type PlanoId } from "@/lib/planos";
 import { emReais, precoAnualTotal, precoPorMes, temPreco, type Ciclo } from "@/lib/precos";
 import { IconeVoltar } from "../Icones";
@@ -77,6 +78,22 @@ function ehPlano(v: string | null): v is PlanoId {
   return !!v && (ORDEM_PLANOS as string[]).includes(v);
 }
 
+/** Lê um cookie do navegador (ou undefined). */
+function lerCookie(nome: string): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const m = document.cookie.match(new RegExp(`(?:^|; )${nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=([^;]*)`));
+  return m ? decodeURIComponent(m[1]) : undefined;
+}
+
+/** O `_fbc` (clique do anúncio da Meta): usa o cookie; se faltar e a URL tiver `fbclid`, monta no formato fb.1.<ts>.<fbclid>. */
+function lerFbc(): string | undefined {
+  const cookie = lerCookie("_fbc");
+  if (cookie) return cookie;
+  if (typeof window === "undefined") return undefined;
+  const fbclid = new URLSearchParams(window.location.search).get("fbclid");
+  return fbclid ? `fb.1.${Date.now()}.${fbclid}` : undefined;
+}
+
 /** Tela de assinatura: monta o formulário embutido do Stripe para o plano e o ciclo escolhidos. Exige login. */
 export function AssinarTela() {
   const params = useSearchParams();
@@ -85,6 +102,7 @@ export function AssinarTela() {
   const planoOk: PlanoId | null = ehPlano(planoParam) ? planoParam : null;
   const ciclo: Ciclo = params.get("ciclo") === "anual" ? "anual" : "mensal";
   const logado = !!user && !user.anonimo;
+  const { aceito } = useConsentimento();
 
   const [erro, setErro] = useState<string | null>(null);
   const [montando, setMontando] = useState(true);
@@ -115,12 +133,14 @@ export function AssinarTela() {
     (async () => {
       try {
         track("assinatura_iniciada", { plano: planoOk, ciclo });
+        trackPadrao("InitiateCheckout", { content_name: planoOk, currency: "BRL" });
         const token = await auth?.currentUser?.getIdToken();
         if (!token) throw new Error("Seu login expirou. Entre de novo.");
         const r = await fetch("/api/assinatura/checkout", {
           method: "POST",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ plano: planoOk, ciclo }),
+          // fbp/fbc ajudam a Meta a casar a conversão (server-side) com o clique no anúncio; só vão se houver consentimento.
+          body: JSON.stringify({ plano: planoOk, ciclo, fbp: lerCookie("_fbp"), fbc: lerFbc(), consentimento: aceito }),
         });
         const dados = (await r.json().catch(() => ({}))) as { client_secret?: string; mensagem?: string };
         if (!r.ok || !dados.client_secret) throw new Error(dados.mensagem ?? "Não consegui iniciar o pagamento agora.");
@@ -149,7 +169,7 @@ export function AssinarTela() {
         iniciado.current = false;
       }
     })();
-  }, [loading, planoOk, ciclo, configured, logado, chavePublica]);
+  }, [loading, planoOk, ciclo, configured, logado, chavePublica, aceito]);
 
   const def = planoOk ? PLANOS[planoOk] : null;
 

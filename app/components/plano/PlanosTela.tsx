@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { track } from "@/lib/analytics";
+import { track, trackPadrao } from "@/lib/analytics";
 import { CANCELAMENTO_DIAS } from "@/lib/empresa";
 import { usePlano } from "@/lib/plano";
 import { emReais, precoAnualTotal, precoPorMes, temPreco, type Ciclo } from "@/lib/precos";
@@ -54,7 +54,10 @@ function ComPlano() {
 
 function Cartoes({ atual, origem, diasDeTeste, logado }: { atual: keyof typeof PLANOS | null; origem?: string; diasDeTeste?: number; logado: boolean }) {
   const [ciclo, setCiclo] = useState<Ciclo>("mensal");
-  useEffect(() => track("planos_visualizados", { logado, plano: atual ?? "nenhum" }), [logado, atual]);
+  useEffect(() => {
+    track("planos_visualizados", { logado, plano: atual ?? "nenhum" });
+    trackPadrao("ViewContent", { content_name: "planos" });
+  }, [logado, atual]);
   const algumComPreco = ORDEM_PLANOS.some((id) => temPreco(id));
   return (
     <main className="mx-auto max-w-5xl px-4 py-8 pb-12">

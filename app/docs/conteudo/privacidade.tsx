@@ -52,6 +52,9 @@ export const privacidade: PaginaDoc = {
           <Aviso tipo="nota">
             Os cookies essenciais — os que fazem o login e as suas preferências (como o olhinho) funcionarem — são sempre usados, porque sem eles o app não funciona. A medição de uso interna nunca guarda nomes, e-mails nem valores em dinheiro.
           </Aviso>
+          <P>
+            Quando você aceita, a medição de divulgação também acontece do lado do servidor (Conversions API da Meta): ao começar um teste ou pagar uma assinatura, enviamos essa conversão à Meta para medir os anúncios, de forma protegida (o e-mail vai sempre embaralhado/com hash, nunca em texto). Se você escolher “Só os essenciais”, nada disso é enviado.
+          </P>
         </>
       ),
     },

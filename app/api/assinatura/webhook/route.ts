@@ -1,6 +1,7 @@
 import { PLANOS, type Assinatura, type PlanoId } from "@/lib/planos";
 import { consultar, gravarDocumento, lerDocumento } from "@/lib/servidor/firebaseAdmin";
 import { lerAssinaturaStripe, normalizarAssinatura, planoDoPrice, verificarEvento, type AssinaturaStripe } from "@/lib/servidor/stripe";
+import { enviarEventoCapi } from "@/lib/servidor/metaCapi";
 
 /**
  * Webhook do Stripe: a ÚNICA porta que grava `assinaturas/{uid}` e os recibos. Confere a assinatura do evento sobre o
@@ -20,11 +21,37 @@ export async function POST(req: Request) {
     const obj = evento.data.object;
     switch (evento.type) {
       case "checkout.session.completed": {
-        const sessao = obj as { subscription?: string; metadata?: Record<string, string>; client_reference_id?: string };
+        const sessao = obj as {
+          id?: string;
+          subscription?: string;
+          metadata?: Record<string, string>;
+          client_reference_id?: string;
+          customer_details?: { email?: string };
+          customer_email?: string;
+        };
         if (sessao.subscription) {
           const assinatura = await lerAssinaturaStripe(sessao.subscription);
           const uid = sessao.metadata?.uid ?? sessao.client_reference_id ?? assinatura.metadata.uid;
           await gravarAssinatura(uid, assinatura);
+          // Conversão "início do teste" (CAPI): cartão cadastrado e assinatura em teste. event_id = `trial_<sessão>`
+          // deduplica com o StartTrial do navegador (RetornoTela). Só com consentimento (mkt_consent da sessão).
+          const m = sessao.metadata ?? {};
+          if (assinatura.status === "trialing" && m.mkt_consent === "1" && sessao.id) {
+            await enviarEventoCapi({
+              nome: "StartTrial",
+              eventId: `trial_${sessao.id}`,
+              urlOrigem: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/assinar/retorno` : undefined,
+              usuario: {
+                email: sessao.customer_details?.email ?? sessao.customer_email,
+                externalId: uid,
+                fbp: m.mkt_fbp,
+                fbc: m.mkt_fbc,
+                ip: m.mkt_ip,
+                userAgent: m.mkt_ua,
+              },
+              dados: { content_name: "teste_5_dias", currency: "BRL" },
+            });
+          }
         }
         break;
       }
@@ -38,7 +65,9 @@ export async function POST(req: Request) {
       }
       case "invoice.paid":
       case "invoice.payment_succeeded": {
-        await gravarRecibo(obj as unknown as FaturaBruta, "paga");
+        const fatura = obj as unknown as FaturaBruta;
+        await gravarRecibo(fatura, "paga");
+        await enviarPurchaseCapi(fatura); // conversão "assinatura paga" (CAPI); dedup por event_id = id da fatura
         break;
       }
       case "charge.refunded": {
@@ -89,9 +118,38 @@ async function gravarAssinatura(uid: string | undefined, s: AssinaturaStripe, ap
 interface FaturaBruta {
   id: string;
   customer?: string;
+  customer_email?: string;
   amount_paid?: number;
   hosted_invoice_url?: string;
   created?: number;
+  /** ID da assinatura (campo direto em versões antigas; via `parent` nas novas). */
+  subscription?: string;
+  parent?: { subscription_details?: { subscription?: string } };
+}
+
+/**
+ * Conversão "assinatura paga" para a Conversions API da Meta: a 1ª fatura COM valor (> 0) é quando o teste vira
+ * assinatura paga. A fatura R$0 do início do teste é ignorada. Lê a assinatura para pegar uid + identificadores de
+ * marketing (só envia com consentimento). event_id = id da fatura (a Meta deduplica se chegar duas vezes). Nunca lança.
+ */
+async function enviarPurchaseCapi(f: FaturaBruta): Promise<void> {
+  const valor = f.amount_paid ?? 0;
+  if (valor <= 0) return;
+  const subId = f.subscription ?? f.parent?.subscription_details?.subscription;
+  if (!subId) return;
+  try {
+    const s = await lerAssinaturaStripe(subId);
+    const m = s.metadata ?? {};
+    if (m.mkt_consent !== "1") return; // sem consentimento, não envia identificadores
+    await enviarEventoCapi({
+      nome: "Purchase",
+      eventId: f.id,
+      usuario: { email: f.customer_email, externalId: m.uid, fbp: m.mkt_fbp, fbc: m.mkt_fbc },
+      dados: { currency: "BRL", value: Math.round(valor) / 100 },
+    });
+  } catch (e) {
+    console.error("CAPI Purchase: falha ao preparar o evento", f.id, e);
+  }
 }
 
 /** Grava um recibo em `assinaturas/{uid}/recibos/{faturaId}` (idempotente pelo id da fatura). */

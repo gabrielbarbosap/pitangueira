@@ -29,9 +29,20 @@
 - **Google Analytics 4 (GA4)** — ID da métrica: `G-K06JDX4G9X` (env `NEXT_PUBLIC_GA_ID`).
   Propriedade "Pitangueira" (Brasil/Recife, BRL) na conta de Gabriel.
 - **Pixel da Meta** — ID: `1160050627002685` (env `NEXT_PUBLIC_META_PIXEL_ID`). Gerenciador de Eventos da Meta.
-- **Consentimento (LGPD)**: GA4 e Pixel **só carregam depois do "Aceitar"** no banner de cookies.
-  Sem consentimento ou sem os IDs, nada de terceiros é baixado. Código: `app/components/Analytics.tsx`,
-  `app/components/Consentimento.tsx`, `lib/consentimento.tsx` e `lib/analytics.ts`.
+  Eventos padrão no navegador: `PageView`, `ViewContent` (/planos), `InitiateCheckout` (abriu o checkout),
+  `StartTrial` (início do teste, na tela de retorno). Além dos eventos custom em `lib/analytics.ts` (buffer em /admin).
+- **Conversions API da Meta (CAPI)** — envio de conversões pelo **servidor**, direto do webhook do Stripe
+  (`lib/servidor/metaCapi.ts`): `StartTrial` (assinatura em teste) e `Purchase` (1ª fatura paga, com valor em BRL).
+  Deduplica com o navegador pelo `event_id` (`trial_<session_id>` / id da fatura). E-mail/uid vão com **hash**;
+  `fbp`/`fbc`/IP/User-Agent vêm da hora do checkout (guardados na metadata do Stripe). **Só envia com consentimento.**
+  - ⏳ **PENDENTE do Gabriel**: gerar o **token do CAPI** (Gerenciador de Eventos → Pixel → Conversions API → gerar token)
+    e cadastrá-lo na Vercel como `META_CAPI_TOKEN`. Sem o token, o servidor não envia nada (seguro). Opcional p/ testar:
+    `META_CAPI_TEST_EVENT_CODE`. Também: **verificar o domínio** `pitangueira.app` no Business Manager e priorizar
+    `StartTrial` no AEM. Ver passo a passo no registro de 2026-12-02.
+- **Consentimento (LGPD)**: GA4 e Pixel **só carregam depois do "Aceitar"** no banner de cookies; o envio por CAPI
+  (servidor) **também só acontece com consentimento**. Sem consentimento ou sem os IDs, nada de terceiros é enviado.
+  Código: `app/components/Analytics.tsx`, `app/components/Consentimento.tsx`, `lib/consentimento.tsx`,
+  `lib/analytics.ts` e `lib/servidor/metaCapi.ts`.
 - **Google Search Console**: propriedade `https://www.pitangueira.app` **verificada** (meta tag
   `verification.google` no `app/layout.tsx`). **Sitemap enviado** (`/sitemap.xml`, 30 URLs).
 
