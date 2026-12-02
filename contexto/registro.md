@@ -5,6 +5,10 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-02 — Produto & Código — Cancelar plano durante o teste grátis
+- **Bug corrigido:** o botão **"Gerenciar assinatura"** (Minha conta → "Seu plano", que abre o portal da Stripe para trocar/cancelar) só aparecia para assinante pagante (`origem === "assinatura"`). Durante o **teste grátis** (`origem === "teste"`) ele sumia — mas o texto do teste mandava "cancele antes em 'Gerenciar assinatura'". Quem estava no teste não achava onde cancelar antes da 1ª cobrança.
+- **Ajuste:** `app/components/plano/PlanoConta.tsx` passa a mostrar o botão também no teste (`assinatura` **ou** `teste`). O portal da Stripe cancela normalmente uma assinatura em teste (só precisa do `stripeCustomerId`, que já existe no teste).
+
 ## 2026-12-01 — Produto & Código — PIX desabilitado por ora (retomar depois)
 - Decisão do Gabriel: **deixar o PIX desabilitado por enquanto** e ajustar com calma depois.
 - **Motivo:** no teste ao vivo, a autorização do mandato do Pix Automático foi recusada (`setup_attempt_failed` / `generic_decline`). A sessão de Checkout e a oferta do PIX funcionaram (o conserto do `amount_type` resolveu isso), mas a **aprovação do mandato no app do banco não foi concluída/aceita**. Falta investigar o fluxo de autorização — suspeita: o formulário **embutido** (Checkout Studio) confirma numa versão de cliente presa em `2026-03-25.dahlia` (anterior ao PIX recorrente); talvez precise de **Checkout hospedado** para o PIX.

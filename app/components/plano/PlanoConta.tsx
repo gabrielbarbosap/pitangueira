@@ -91,7 +91,7 @@ export function PlanoConta() {
           <Link href="/planos" className={classeBotao("linha")}>
             Ver e comparar os planos
           </Link>
-          {efetivo.origem === "assinatura" && (
+          {(efetivo.origem === "assinatura" || efetivo.origem === "teste") && (
             <button type="button" onClick={abrirPortal} disabled={abrindoPortal} className={classeBotao("solido")}>
               {abrindoPortal ? "Abrindo…" : "Gerenciar assinatura"}
             </button>
