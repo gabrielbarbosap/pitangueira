@@ -5,6 +5,12 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-03 — Produto & Código — Blog (feature + 5 posts de SEO)
+- **Feature nova:** blog em `/blog` (índice) e `/blog/[slug]` (post), server-rendered, espelhando o padrão da documentação. Código em `app/blog/`: `tipos.ts`, `ui.tsx` (componentes de texto + `formatarData` + CTA), `layout.tsx`, `page.tsx` (índice), `[slug]/page.tsx` (generateStaticParams + generateMetadata + JSON-LD). Posts em `app/blog/conteudo/*.tsx`, registrados em `app/blog/posts.ts`.
+- **5 posts de SEO** (um por palavra-chave, com links internos entre si e para /planos e /docs): orçamento de obra, acompanhamento de obra, cobrança de obra, planilha de obra (limites) e gestão de obras pelo celular.
+- **SEO:** metadados + canonical por post, Open Graph `article`, JSON-LD `BlogPosting` (`lib/seo.ts` → `artigoJsonLd`) e `Blog` no índice; imagem de compartilhamento em `public/blog-og.png`; blog no `app/sitemap.ts` (índice + posts); link "Blog" no menu e no rodapé da landing.
+- **Para adicionar um post:** novo arquivo em `app/blog/conteudo/` + import em `app/blog/posts.ts` (mais novo no topo). Entra sozinho no índice e no sitemap.
+
 ## 2026-12-02 — Publicidade & Código — Rastreamento de conversão para os anúncios (Pixel padrão + Conversions API)
 - **Motivo:** a campanha precisa otimizar por "início do teste", mas esse evento não chegava à Meta — o Pixel só tinha
   `assinatura_iniciada` (checkout aberto, custom) e não havia Conversions API. Além disso tudo era `trackCustom`.

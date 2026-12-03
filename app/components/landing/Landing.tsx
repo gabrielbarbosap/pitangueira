@@ -183,6 +183,7 @@ export function Landing() {
             <a href="#perguntas" className="hover:text-ink">Dúvidas</a>
             <Link href="/planos" className="hover:text-ink">Planos</Link>
             <Link href="/docs" className="hover:text-ink">Documentação</Link>
+            <Link href="/blog" className="hover:text-ink">Blog</Link>
           </nav>
           <div className="flex items-center gap-2">
             <MenuMovel />
@@ -562,6 +563,7 @@ export function Landing() {
           <nav aria-label="Rodapé" className="flex flex-wrap items-center gap-5">
             <Link href="/planos" className="hover:text-ink">Planos</Link>
             <Link href="/docs" className="hover:text-ink">Documentação</Link>
+            <Link href="/blog" className="hover:text-ink">Blog</Link>
             <Link href="/termos" className="hover:text-ink">Termos de uso</Link>
             <a href="#recursos" className="hover:text-ink">Recursos</a>
             <a href="#perguntas" className="hover:text-ink">Dúvidas</a>

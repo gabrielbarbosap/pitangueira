@@ -83,6 +83,38 @@ export function faqJsonLd(): object {
   };
 }
 
+/** Dados de um post para o JSON-LD (sem acoplar a lib/seo aos internos do blog). */
+export interface ArtigoSeo {
+  slug: string;
+  titulo: string;
+  resumo: string;
+  data: string;
+  atualizadoEm?: string;
+  palavraChave?: string;
+}
+
+/** BlogPosting de um post do blog (para dados estruturados do artigo). Devolve a string JSON pronta. */
+export function artigoJsonLd(a: ArtigoSeo): string {
+  const url = `${SITE_URL}/blog/${a.slug}`;
+  return grafoJsonLd([
+    {
+      "@type": "BlogPosting",
+      "@id": `${url}#artigo`,
+      headline: a.titulo,
+      description: a.resumo,
+      inLanguage: "pt-BR",
+      datePublished: a.data,
+      dateModified: a.atualizadoEm ?? a.data,
+      mainEntityOfPage: url,
+      url,
+      image: `${SITE_URL}/blog-og.png`,
+      author: { "@type": "Organization", name: SITE_NOME, url: SITE_URL },
+      publisher: { "@type": "Organization", name: SITE_NOME, logo: { "@type": "ImageObject", url: `${SITE_URL}/icon-512.png` } },
+      ...(a.palavraChave ? { keywords: a.palavraChave } : {}),
+    },
+  ]);
+}
+
 /** Embrulha um ou mais nós schema.org num grafo único com @context. */
 export function grafoJsonLd(nos: object[]): string {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": nos });
