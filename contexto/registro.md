@@ -5,6 +5,9 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-03 — Produto & Código — E-mail de contato dos Termos
+- Trocado o e-mail de suporte/cancelamento em `lib/empresa.ts` de `gabriel@sistemap.com.br` para **`pitangueiraapp@gmail.com`** (aparece nos Termos de uso, que são públicos). As outras ocorrências do e-mail antigo são só da conta **demo** (lib/auth, lib/demo, e2e) — intocadas.
+
 ## 2026-12-03 — Produto & Código — Blog (feature + 5 posts de SEO)
 - **Feature nova:** blog em `/blog` (índice) e `/blog/[slug]` (post), server-rendered, espelhando o padrão da documentação. Código em `app/blog/`: `tipos.ts`, `ui.tsx` (componentes de texto + `formatarData` + CTA), `layout.tsx`, `page.tsx` (índice), `[slug]/page.tsx` (generateStaticParams + generateMetadata + JSON-LD). Posts em `app/blog/conteudo/*.tsx`, registrados em `app/blog/posts.ts`.
 - **5 posts de SEO** (um por palavra-chave, com links internos entre si e para /planos e /docs): orçamento de obra, acompanhamento de obra, cobrança de obra, planilha de obra (limites) e gestão de obras pelo celular.

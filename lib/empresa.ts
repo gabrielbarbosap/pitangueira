@@ -11,7 +11,7 @@ export const EMPRESA = {
   /** Pessoa física: CPF do responsável. Aparece nos Termos, que são públicos. */
   cpf: "701.983.354-31",
   /** E-mail de suporte e de pedidos de cancelamento/reembolso. */
-  email: "gabriel@sistemap.com.br",
+  email: "pitangueiraapp@gmail.com",
   /** Cidade/UF do foro (consumidor sempre pode usar o foro do próprio domicílio). */
   foro: "Recife/PE",
 };
