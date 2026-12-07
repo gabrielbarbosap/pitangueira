@@ -480,9 +480,9 @@ export function Landing() {
           <div className="mx-auto max-w-6xl px-4 py-12 sm:py-24">
             <div className="max-w-2xl">
               <Rotulo>Planos e preços</Rotulo>
-              <Titulo>Teste 5 dias grátis. Depois, um preço que cabe no escritório.</Titulo>
+              <Titulo>Teste 5 dias grátis, sem cartão. Depois, um preço que cabe no escritório.</Titulo>
               <p className="mt-4 text-lg leading-relaxed text-ink/70">
-                Comece com 5 dias grátis no plano que escolher. O cartão fica cadastrado e a cobrança só começa depois — mensal ou anual (com 2 meses grátis). Cancele quando quiser.
+                Crie a conta e use tudo por 5 dias, sem cadastrar cartão. Para continuar, escolha um plano — mensal ou anual (com 2 meses grátis). Cancele quando quiser.
               </p>
             </div>
             <div className="mt-10 grid gap-4 lg:grid-cols-3">

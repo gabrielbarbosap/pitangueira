@@ -39,7 +39,10 @@ export const planos: PaginaDoc = {
       corpo: (
         <>
           <P>
-            Ao assinar, você começa com <strong>5 dias grátis</strong> do plano escolhido: o cartão fica cadastrado e a <strong>cobrança só começa ao fim do teste</strong> — se cancelar antes, não paga nada. Não há plano grátis: sem assinatura em vigor, o acesso fica suspenso (nada é apagado).
+            Ao criar a sua conta, você ganha <strong>5 dias grátis</strong> com os recursos do plano Safra, <strong>sem precisar cadastrar cartão</strong>. É só usar.
+          </P>
+          <P>
+            Ao fim do 5º dia, para continuar usando é preciso <strong>assinar um plano</strong> — a cobrança acontece na hora da assinatura. Não há plano grátis: enquanto você não assina, o acesso fica suspenso (nada é apagado; seus projetos voltam assim que você assinar). O teste grátis é só uma vez, na conta nova.
           </P>
         </>
       ),

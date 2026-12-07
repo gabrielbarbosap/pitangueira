@@ -24,8 +24,9 @@ com o cliente. O **cliente final acompanha a obra por um código** (sem cadastro
 | Pomar  | R$ 89,99 | Escritórios e equipes                      |
 
 - **Plano anual = 10 meses** (2 meses de desconto).
-- **Teste grátis de 5 dias, COM cartão** (trial do Stripe): a pessoa cadastra o cartão,
-  usa 5 dias e a cobrança só começa depois. Sem o pagamento, o acesso fica bloqueado (paywall).
+- **Teste grátis de 5 dias, SEM cartão** (desde 07/12/2026): ao criar a conta, a pessoa usa tudo (recursos da Safra)
+  por 5 dias sem cadastrar cartão. Ao fim do 5º dia, sem assinatura, o acesso é bloqueado (paywall) até assinar — e aí
+  a cobrança acontece na hora da assinatura. Teste é uma vez só, por conta nova. Lógica em `lib/planos.ts` (`planoEfetivo`).
 - Fonte dos preços no código: `lib/precos.ts`. Planos e limites: `lib/planos.ts`.
 
 ## Marca

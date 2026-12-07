@@ -42,10 +42,10 @@ function Paywall() {
       </header>
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-4 py-10">
         <section className="prancha p-6 text-center sm:p-8">
-          <p className="rotulo-tec text-pitanga">Assinatura necessária</p>
-          <h1 className="mt-1 text-2xl font-semibold text-ink">Assine para usar a Pitangueira</h1>
+          <p className="rotulo-tec text-pitanga">Teste grátis encerrado</p>
+          <h1 className="mt-1 text-2xl font-semibold text-ink">Seus {TESTE_DIAS} dias grátis terminaram</h1>
           <p className="mx-auto mt-3 max-w-md text-[15px] leading-relaxed text-ink/70">
-            Escolha um plano para liberar o app. Você começa com <strong>{TESTE_DIAS} dias grátis</strong> — o cartão fica cadastrado e a cobrança só começa depois; cancele quando quiser. <strong>Nada é apagado</strong>: seus projetos voltam assim que você assinar.
+            Escolha um plano para voltar a usar o app. <strong>Nada é apagado</strong>: seus projetos voltam na hora assim que você assinar.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link href="/planos" onClick={() => track("upgrade_clicado", { origem: "muro_assinatura" })} className={classeBotao("primario")}>

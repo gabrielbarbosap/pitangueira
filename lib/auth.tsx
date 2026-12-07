@@ -12,6 +12,7 @@ import {
   applyActionCode,
   confirmPasswordReset,
   createUserWithEmailAndPassword,
+  getAdditionalUserInfo,
   linkWithCredential,
   linkWithPopup,
   onAuthStateChanged,
@@ -28,6 +29,12 @@ import {
 } from "firebase/auth";
 import { auth, googleProvider, isFirebaseConfigured } from "./firebase";
 import { registrarEvento } from "./telemetria";
+import { trackPadrao } from "./analytics";
+
+/** Conversão "início do teste" (Meta): o teste grátis de 5 dias começa ao criar a conta. Só dispara com consentimento. */
+function marcarInicioDoTeste() {
+  trackPadrao("StartTrial", { content_name: "teste_5_dias", currency: "BRL" });
+}
 
 export interface AppUser {
   uid: string;
@@ -184,7 +191,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
-      await signInWithPopup(auth, googleProvider);
+      const cred = await signInWithPopup(auth, googleProvider);
+      // Conta nova pelo Google = início do teste grátis.
+      if (getAdditionalUserInfo(cred)?.isNewUser) {
+        registrarEvento("conta_criada", { metodo: "google" });
+        marcarInicioDoTeste();
+      }
     } catch (e) {
       const code = (e as { code?: string }).code ?? "";
       if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") return;
@@ -231,6 +243,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       setUser(usuarioDemo(conta));
       registrarEvento("conta_criada", { metodo: "email" });
+      marcarInicioDoTeste();
       return { ok: true, mensagem: "" };
     }
     try {
@@ -245,6 +258,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // O Firebase avisa do login antes do nome ser gravado: acerta o nome aqui.
       setUser({ uid: cred.user.uid, email: e, nome: n, metodos: ["senha"] });
       registrarEvento("conta_criada", { metodo: "email" });
+      marcarInicioDoTeste();
       return { ok: true, mensagem: "" };
     } catch (err) {
       return { ok: false, mensagem: mensagemDeErro(err) };

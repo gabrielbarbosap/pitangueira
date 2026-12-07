@@ -33,25 +33,8 @@ export async function POST(req: Request) {
           const assinatura = await lerAssinaturaStripe(sessao.subscription);
           const uid = sessao.metadata?.uid ?? sessao.client_reference_id ?? assinatura.metadata.uid;
           await gravarAssinatura(uid, assinatura);
-          // Conversão "início do teste" (CAPI): cartão cadastrado e assinatura em teste. event_id = `trial_<sessão>`
-          // deduplica com o StartTrial do navegador (RetornoTela). Só com consentimento (mkt_consent da sessão).
-          const m = sessao.metadata ?? {};
-          if (assinatura.status === "trialing" && m.mkt_consent === "1" && sessao.id) {
-            await enviarEventoCapi({
-              nome: "StartTrial",
-              eventId: `trial_${sessao.id}`,
-              urlOrigem: process.env.NEXT_PUBLIC_APP_URL ? `${process.env.NEXT_PUBLIC_APP_URL}/assinar/retorno` : undefined,
-              usuario: {
-                email: sessao.customer_details?.email ?? sessao.customer_email,
-                externalId: uid,
-                fbp: m.mkt_fbp,
-                fbc: m.mkt_fbc,
-                ip: m.mkt_ip,
-                userAgent: m.mkt_ua,
-              },
-              dados: { content_name: "teste_5_dias", currency: "BRL" },
-            });
-          }
+          // A conversão de "início do teste" (StartTrial) acontece no cadastro da conta (o teste grátis começa lá, sem
+          // cartão) — ver lib/auth. Aqui a assinatura já nasce cobrando; a conversão paga (Purchase) vem de invoice.paid.
         }
         break;
       }

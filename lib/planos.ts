@@ -6,7 +6,8 @@
  *  - "Obra em andamento" é a que NÃO está arquivada. Arquivar libera a vaga; restaurar ocupa uma.
  *  - Quem passa do limite é BLOQUEADO (de criar, restaurar ou adicionar mais) e vê o motivo. Nada é apagado.
  *  - O cliente (acesso por código) é ilimitado em todos os planos.
- *  - Teste grátis de 5 dias com os recursos da Safra, a partir da criação da conta.
+ *  - Teste grátis de 5 dias com os recursos da Safra, SEM cartão, a partir da criação da conta. Ao fim do 5º dia, sem
+ *    assinatura paga, o acesso é bloqueado (muro de assinatura) até a pessoa assinar.
  */
 
 export type PlanoId = "broto" | "safra" | "pomar";
@@ -146,14 +147,24 @@ export interface PlanoEfetivo {
   semAcesso?: boolean;
 }
 
+/** Teste grátis de 5 dias sem cartão, contado da criação da conta. Nulo se a janela já passou (ou sem data de criação). */
+function testeGratis(criadoEm: number | null, agora: number): PlanoEfetivo | null {
+  if (criadoEm === null) return null;
+  const testeAte = criadoEm + TESTE_DIAS * DIA;
+  if (agora >= testeAte) return null;
+  return { plano: PLANO_DO_TESTE, origem: "teste", testeAte, diasDeTeste: Math.max(1, Math.ceil((testeAte - agora) / DIA)) };
+}
+
 /**
- * Qual plano vale agora. Tudo vem da assinatura (`assinaturas/{uid}`): NÃO há mais teste grátis sem cartão. Sem assinatura
- * em vigor, não há acesso (`semAcesso`) — é preciso assinar. O teste grátis de 5 dias acontece DENTRO da assinatura do
- * Stripe (status "trialing" → `emTeste`): o cartão já está cadastrado e a cobrança começa ao fim do teste. `criadoEm` não
- * é mais usado (mantido no parâmetro só para não mexer em quem chama).
+ * Qual plano vale agora.
+ *  - SEM documento de assinatura (conta nova): vale o teste grátis de 5 dias SEM cartão (recursos da Safra), contado de
+ *    `criadoEm`. Passados os 5 dias, não há acesso (`semAcesso`) — é preciso assinar. Quem já teve assinatura (documento
+ *    existe, mesmo expirado/cancelado) NÃO ganha novo teste.
+ *  - COM assinatura: vale o que ela diz (paga, cortesia, em carência ou cancelada com saldo). O `emTeste` (teste "trialing"
+ *    do Stripe, com cartão) é mantido só por compatibilidade com assinaturas antigas; o fluxo novo cobra na hora.
  */
-export function planoEfetivo(assinatura: Assinatura | null, _criadoEm: number | null, agora: number): PlanoEfetivo {
-  if (!assinatura) return { plano: "broto", origem: "sem-assinatura", semAcesso: true };
+export function planoEfetivo(assinatura: Assinatura | null, criadoEm: number | null, agora: number): PlanoEfetivo {
+  if (!assinatura) return testeGratis(criadoEm, agora) ?? { plano: "broto", origem: "sem-assinatura", semAcesso: true };
   const emVigor = assinatura.ate === undefined || assinatura.ate > agora;
   if (assinatura.status === "cortesia" && emVigor) return { plano: assinatura.plano, origem: "cortesia", aviso: assinatura.aviso };
   if (assinatura.status === "ativa" && emVigor) {

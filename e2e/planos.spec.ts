@@ -23,10 +23,17 @@ test.describe("regras dos planos (sem navegador)", () => {
     for (const r of Object.keys(MOTIVO_RECURSO)) expect(MOTIVO_RECURSO[r as keyof typeof MOTIVO_RECURSO].texto.length).toBeGreaterThan(20);
   });
 
-  test("teste (trialing) com cartão, sem assinatura, assinatura, cortesia e atraso", () => {
+  test("teste grátis (conta nova, sem cartão), teste trialing legado, sem assinatura, assinatura, cortesia e atraso", () => {
+    // Conta nova (sem documento de assinatura): teste grátis de 5 dias contado da criação, sem cartão.
+    expect(planoEfetivo(null, agora, agora)).toMatchObject({ plano: "safra", origem: "teste", diasDeTeste: 5 });
+    expect(planoEfetivo(null, agora, agora + 4 * DIA)).toMatchObject({ plano: "safra", origem: "teste", diasDeTeste: 1 });
+    // Passados os 5 dias, sem assinatura: bloqueado (precisa assinar).
+    expect(planoEfetivo(null, agora, agora + 5 * DIA)).toMatchObject({ plano: "broto", origem: "sem-assinatura", semAcesso: true });
+    // Sem data de criação conhecida: também bloqueado.
+    expect(planoEfetivo(null, null, agora)).toMatchObject({ origem: "sem-assinatura", semAcesso: true });
+    // Teste "trialing" do Stripe (com cartão) — mantido por compatibilidade com assinaturas antigas.
     expect(planoEfetivo({ plano: "safra", status: "ativa", emTeste: true, ate: agora + 5 * DIA }, null, agora)).toMatchObject({ plano: "safra", origem: "teste", diasDeTeste: 5 });
     expect(planoEfetivo({ plano: "safra", status: "ativa", emTeste: true, ate: agora + DIA }, null, agora)).toMatchObject({ plano: "safra", origem: "teste", diasDeTeste: 1 });
-    expect(planoEfetivo(null, agora, agora + 5 * DIA)).toMatchObject({ plano: "broto", origem: "sem-assinatura", semAcesso: true });
     expect(planoEfetivo({ plano: "pomar", status: "cortesia" }, agora - 99 * DIA, agora)).toMatchObject({ plano: "pomar", origem: "cortesia" });
     expect(planoEfetivo({ plano: "safra", status: "ativa", ate: agora + DIA }, agora - 99 * DIA, agora)).toMatchObject({ plano: "safra", origem: "assinatura" });
     expect(planoEfetivo({ plano: "safra", status: "ativa", ate: agora - 1 }, agora - 99 * DIA, agora).plano).toBe("broto");
@@ -67,8 +74,8 @@ async function entrarNoPlano(page: Page, plano: PlanoId | "teste", extra?: Recor
 test.describe("planos no app", () => {
   test("conta nova: teste grátis da Safra, com os dias que faltam", async ({ page }) => {
     await entrarNoPlano(page, "teste");
-    await expect(page.getByRole("note", { name: "Seu plano" })).toContainText("Teste grátis do plano Safra: faltam 5 dias");
-    await expect(page.getByRole("note", { name: "Seu plano" })).toContainText("a cobrança começa automaticamente");
+    await expect(page.getByRole("note", { name: "Seu plano" })).toContainText("Teste grátis do plano Safra, sem cartão: faltam 5 dias");
+    await expect(page.getByRole("note", { name: "Seu plano" })).toContainText("assine um plano para continuar");
   });
 
   test("Broto: 2 projetos em andamento; o terceiro é bloqueado com o motivo; arquivar libera; restaurar também respeita", async ({ page }) => {

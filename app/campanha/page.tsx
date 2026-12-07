@@ -104,8 +104,8 @@ export default function CampanhaPage() {
       <section className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
         <div className="max-w-2xl">
           <p className="rotulo-tec text-pitanga">Planos</p>
-          <h2 className="mt-2 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">Comece com {TESTE_DIAS} dias grátis</h2>
-          <p className="mt-3 text-ink/70">A cobrança só começa depois do teste e você cancela quando quiser.</p>
+          <h2 className="mt-2 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">Comece com {TESTE_DIAS} dias grátis, sem cartão</h2>
+          <p className="mt-3 text-ink/70">Teste tudo por {TESTE_DIAS} dias sem cadastrar cartão. Para continuar depois, escolha um plano — cancele quando quiser.</p>
         </div>
         <div className="mt-8 grid gap-4 lg:grid-cols-3">
           {ORDEM_PLANOS.map((id) => {

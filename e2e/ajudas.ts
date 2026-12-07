@@ -16,6 +16,9 @@ export async function semTutorial(page: Page) {
 /** Entra no modo demo como arquiteto (no demo o botão do Google entra direto). */
 export async function entrarComoArquiteto(page: Page) {
   await page.goto("/");
+  // O aviso de cookies (LGPD) pode sobrepor o botão de entrar no celular: dispensa se aparecer.
+  const cookies = page.getByRole("button", { name: "Só os essenciais" });
+  if (await cookies.isVisible().catch(() => false)) await cookies.click();
   await page.getByRole("button", { name: /entrar com google/i }).click();
   await expect(page.getByText(/Modo demo/)).toBeVisible();
 }

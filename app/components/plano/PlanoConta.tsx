@@ -63,7 +63,7 @@ export function PlanoConta() {
         <p className="mt-1 text-sm leading-snug text-ink/60">{def.frase}.</p>
         {efetivo.origem === "teste" && (
           <p className="mt-2 text-sm text-ink/75">
-            Teste grátis do plano {def.nome}: <strong>{efetivo.diasDeTeste === 1 ? "falta 1 dia" : `faltam ${efetivo.diasDeTeste} dias`}</strong>. Depois disso, a cobrança começa automaticamente no cartão cadastrado; cancele antes em “Gerenciar assinatura” se não quiser continuar.
+            Teste grátis do plano {def.nome}, sem cartão: <strong>{efetivo.diasDeTeste === 1 ? "falta 1 dia" : `faltam ${efetivo.diasDeTeste} dias`}</strong>. Quando acabar, assine um plano para continuar usando — <strong>nada é apagado</strong>.
           </p>
         )}
         {efetivo.origem === "cortesia" && (
@@ -88,10 +88,16 @@ export function PlanoConta() {
           </div>
         </dl>
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link href="/planos" className={classeBotao("linha")}>
-            Ver e comparar os planos
-          </Link>
-          {(efetivo.origem === "assinatura" || efetivo.origem === "teste") && (
+          {efetivo.origem === "teste" || efetivo.origem === "sem-assinatura" ? (
+            <Link href="/planos" className={classeBotao("primario")}>
+              Assinar um plano
+            </Link>
+          ) : (
+            <Link href="/planos" className={classeBotao("linha")}>
+              Ver e comparar os planos
+            </Link>
+          )}
+          {efetivo.origem === "assinatura" && (
             <button type="button" onClick={abrirPortal} disabled={abrindoPortal} className={classeBotao("solido")}>
               {abrindoPortal ? "Abrindo…" : "Gerenciar assinatura"}
             </button>

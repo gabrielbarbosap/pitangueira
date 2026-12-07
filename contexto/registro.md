@@ -5,6 +5,29 @@ Mais recente no topo. Toda sessão acrescenta uma entrada ao concluir algo novo:
 
 ---
 
+## 2026-12-07 — Produto & Código — Teste grátis de 5 dias SEM cartão (mudança de modelo)
+- **Mudança de regra de negócio:** antes o teste de 5 dias era DENTRO da assinatura do Stripe (precisava cadastrar cartão). Agora o teste é **antes do pagamento, sem cartão**: ao criar a conta, a pessoa usa tudo (recursos da Safra) por 5 dias; no fim do 5º dia, sem assinatura, o acesso é **bloqueado** (muro) até assinar.
+- **`lib/planos.ts`:** `planoEfetivo` volta a usar `criadoEm` — sem documento de assinatura (conta nova), teste grátis por `criadoEm + 5 dias`; passou disso, `semAcesso`. Quem já teve assinatura (documento existe) NÃO ganha novo teste. O `emTeste` (trial "trialing" do Stripe) fica só por compatibilidade. Novo `testeGratis()`.
+- **`lib/servidor/stripe.ts`:** removido `trial_period_days` do checkout — a assinatura **cobra na hora**.
+- **`lib/plano.tsx`:** demo sem nada guardado = sem assinatura (null) → cai no teste grátis via primeira visita.
+- **Conversão StartTrial** movida do fim do checkout (`RetornoTela`/webhook) para a **criação da conta** (`lib/auth.tsx`: e-mail e Google novo). RetornoTela virou só confirmação de pagamento; webhook não envia mais StartTrial (CAPI). **Publicidade:** o StartTrial agora é só navegador (Pixel), dispara no cadastro.
+- **Textos** ajustados (sem "cartão cadastrado / cobrança começa depois"): `MuroAssinatura`, `PlanoConta` (durante o teste não há assinatura a "gerenciar" — mostra "Assinar um plano"), `Bloqueio` (FaixaPlano), `AssinarTela`, `PlanosTela`, landing, `/campanha`, doc `planos`.
+- **Testes:** `e2e/planos.spec.ts` atualizado (novas asserções do teste via `criadoEm`; textos novos) — 8/8 unit + app (desktop/celular) ok. `e2e/ajudas.ts`: login dispensa o aviso de cookies (sobrepunha o botão no celular).
+
+## 2026-12-07 — Produto & Código — Setup inicial de projeto (wizard com modelos)
+- **Feature nova:** ao criar um projeto, o `ObraDialog` (botão "Novo projeto" na home) virou um **wizard de 2 passos**. Passo 1: escolher por onde começar (4 **modelos** prontos, "Começar do zero" ou "Partir de um projeto meu"). Passo 2: nome (sugerido pelo modelo), chave e teto.
+- **Modelos** em `lib/modelos.ts` (dados puros): Reforma de apartamento (11 etapas/34 itens), Reforma de banheiro (9/23, ambiente "Banheiro"), Reforma de cozinha (8/20, ambiente "Cozinha"), Construção do zero (12/35). Geram itens com **valores zerados** (estrutura pronta; o arquiteto só ajusta quantidade e preço). `itensDoModelo(id)`, `contarModelo`, `getModelo`.
+- **`criarObra`** (`lib/obras.tsx`) ganhou 3º parâmetro `modeloId?` (reaproveita o mecanismo `Clone`). Telemetria `projeto_criado` agora registra `origem: modelo:<id>`.
+- **Animações** (dep-free, CSS em `app/globals.css`): `surge` (entrada dos cards, com stagger via animation-delay), `pop` (selo de check ao selecionar); respeitam `prefers-reduced-motion`.
+- **Doc do produto:** `app/docs/conteudo/criar-projeto.tsx` atualizada (passo a passo do wizard + nova seção "Modelos prontos"). Tour da home (`Painel.tsx`) menciona os modelos.
+- **Testado** no navegador (desktop + mobile) numa rota temporária, já removida. Build ok.
+
+## 2026-12-07 — Conteúdo de redes sociais — Pacote semanal (semana ISO 50)
+- Tarefa agendada `pitangueira-conteudo-semanal`. Tema: **"Dinheiro em dia"**; ângulo: "antes do recesso, cobre o que já foi feito".
+- Gerados carrossel (6 slides) + legenda, roteiro de reel, story e e-mail. Entregues **só na conversa da tarefa** (não salvos em `marketing/`, nada publicado nem enviado).
+- **Pendente:** revisão e publicação manual; conferir se o link da bio aponta para `/campanha`.
+- **A conferir:** peças antigas (`carrossel-caderninho-pdf`, `carrossel-orcamento-fecha`, `carrossel-plataforma`) citam **parcelas** no documento de cobrança; a doc `/docs` (Cobrança da obra) lista só título, vencimento, chave PIX e observações. Parcelas aparecem na doc do Financeiro (honorários, planos Safra e Pomar).
+
 ## 2026-12-03 — Produto & Código — E-mail de contato dos Termos
 - Trocado o e-mail de suporte/cancelamento em `lib/empresa.ts` de `gabriel@sistemap.com.br` para **`pitangueiraapp@gmail.com`** (aparece nos Termos de uso, que são públicos). As outras ocorrências do e-mail antigo são só da conta **demo** (lib/auth, lib/demo, e2e) — intocadas.
 

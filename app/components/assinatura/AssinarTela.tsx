@@ -7,7 +7,7 @@ import { auth } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth";
 import { track, trackPadrao } from "@/lib/analytics";
 import { useConsentimento } from "@/lib/consentimento";
-import { ORDEM_PLANOS, PLANOS, TESTE_DIAS, type PlanoId } from "@/lib/planos";
+import { ORDEM_PLANOS, PLANOS, type PlanoId } from "@/lib/planos";
 import { emReais, precoAnualTotal, precoPorMes, temPreco, type Ciclo } from "@/lib/precos";
 import { IconeVoltar } from "../Icones";
 import { Logo } from "../Logo";
@@ -190,8 +190,7 @@ export function AssinarTela() {
           </h1>
           {planoOk && def && (
             <p className="mt-2 text-sm text-white">
-              <strong>{TESTE_DIAS} dias grátis</strong> · depois{" "}
-              {ciclo === "anual" ? <>{emReais(precoAnualTotal(planoOk))} por ano (2 meses grátis)</> : <>{emReais(precoPorMes(planoOk, ciclo))}/mês</>}
+              {ciclo === "anual" ? <>{emReais(precoAnualTotal(planoOk))} por ano (2 meses grátis)</> : <>{emReais(precoPorMes(planoOk, ciclo))}/mês</>} · cobrança ao assinar
             </p>
           )}
         </div>

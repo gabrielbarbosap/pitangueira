@@ -6,7 +6,7 @@ import { useAgora } from "@/app/components/acompanhar/useAgora";
 import { auth, db } from "./firebase";
 import { useAuth } from "./auth";
 import { useObras } from "./obras";
-import { bloqueioDeLimite, planoEfetivo, PLANOS, TESTE_DIAS, type Assinatura, type Bloqueio, type DefPlano, type LimiteDe, type PlanoEfetivo, type Recurso } from "./planos";
+import { bloqueioDeLimite, planoEfetivo, PLANOS, type Assinatura, type Bloqueio, type DefPlano, type LimiteDe, type PlanoEfetivo, type Recurso } from "./planos";
 
 interface PlanoContextValue {
   /** O plano que vale agora (teste, assinatura, cortesia ou sem assinatura). */
@@ -81,9 +81,9 @@ export function PlanoProvider({ children }: { children: ReactNode }) {
     if (!uid) return null;
     if (nuvem) return daNuvem?.uid === uid ? daNuvem.assinatura : null;
     void versaoDemo; // recalcula quando o simulador troca o plano
-    // Demo (sem Firebase, sem Stripe): para a vitrine e os testes, dá um teste grátis padrão (Safra) quando não há nada
-    // guardado. O simulador em Minha conta sobrescreve isto. Em produção, quem não assina não entra (muro de assinatura).
-    return lerJson<Assinatura>(lsAssinatura(uid)) ?? { plano: "safra", status: "ativa", emTeste: true, ate: primeiraVisitaDemo(uid) + TESTE_DIAS * 86_400_000 };
+    // Demo (sem Firebase, sem Stripe): sem nada guardado, NÃO há assinatura — o teste grátis de 5 dias (sem cartão) vem do
+    // `planoEfetivo` a partir da data de criação (primeira visita). O simulador em Minha conta sobrescreve isto.
+    return lerJson<Assinatura>(lsAssinatura(uid));
   }, [uid, nuvem, daNuvem, versaoDemo]);
 
   // Quando a conta nasceu: no Firebase vem da própria conta; no demo, do primeiro acesso neste navegador.

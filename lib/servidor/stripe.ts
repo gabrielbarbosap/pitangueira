@@ -2,7 +2,7 @@ import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { ErroServidor } from "./firebaseAdmin";
 import type { Ciclo } from "../precos";
-import { TESTE_DIAS, type PlanoId } from "../planos";
+import { type PlanoId } from "../planos";
 
 /**
  * Acesso ao Stripe SÓ NO SERVIDOR e SEM DEPENDÊNCIAS (mesmo estilo do `firebaseAdmin.ts`): fala com a REST API do Stripe
@@ -130,7 +130,8 @@ export async function criarSessaoCheckout(d: DadosCheckout): Promise<{ clientSec
     submit_type: "auto",
     saved_payment_method_options: { payment_method_save: "enabled" },
     integration_identifier: "custom_embedded_web_0001",
-    subscription_data: { trial_period_days: TESTE_DIAS, metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo, ...mktSub } },
+    // O teste grátis de 5 dias acontece ANTES, sem cartão (ver planoEfetivo): aqui a assinatura começa já cobrando.
+    subscription_data: { metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo, ...mktSub } },
     metadata: { uid: d.uid, plano: d.plano, ciclo: d.ciclo, ...mktSes },
   };
   if (d.customerId) params.customer = d.customerId;
