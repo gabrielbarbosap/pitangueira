@@ -5,7 +5,7 @@ export const criarProjeto: PaginaDoc = {
   slug: "criar-e-gerenciar-projetos",
   grupo: "Projetos",
   titulo: "Criar e gerenciar projetos",
-  resumo: "Criar um projeto do zero ou a partir de outro seu, ajustar nome e teto, arquivar, restaurar e excluir.",
+  resumo: "Criar um projeto a partir de um modelo pronto, do zero ou copiando outro seu, ajustar nome e teto, arquivar, restaurar e excluir.",
   secoes: [
     {
       id: "criar",
@@ -13,21 +13,24 @@ export const criarProjeto: PaginaDoc = {
       papel: "arquiteto",
       corpo: (
         <>
+          <P>
+            Criar um projeto tem dois passos. No primeiro você escolhe <strong>por onde começar</strong>; no segundo, dá o nome e a chave.
+          </P>
           <Passos>
             <Passo>
               Na home, toque em <Btn>Novo projeto</Btn>.
             </Passo>
             <Passo>
-              Preencha o <Btn>Nome do projeto</Btn> (obrigatório), por exemplo “Casa Pitanga”.
+              <strong>Passo 1 — por onde começar.</strong> Toque em um dos modelos (<Btn>Reforma de apartamento</Btn>, <Btn>Reforma de banheiro</Btn>, <Btn>Reforma de cozinha</Btn> ou <Btn>Construção do zero</Btn>) para já nascer com as etapas e os itens prontos; em <Btn>Começar do zero</Btn> para um projeto em branco; ou abra <Btn>Partir de um projeto meu</Btn> e escolha um projeto seu.
+            </Passo>
+            <Passo>
+              <strong>Passo 2 — detalhes.</strong> Confira o resumo da escolha no topo (toque em <Btn>← Trocar ponto de partida</Btn> para voltar). Preencha o <Btn>Nome do projeto</Btn> (obrigatório) — nos modelos ele já vem sugerido e você pode trocar.
             </Passo>
             <Passo>
               Confira a <Btn>Chave de acesso (para os clientes)</Btn>. Ela já vem preenchida com 6 caracteres. Você pode editá-la ou tocar em <Btn>Gerar</Btn> para sortear outra.
             </Passo>
             <Passo>
               Se quiser, preencha o <Btn>Orçamento disponível (R$)</Btn>. É opcional e pode ser definido depois nos ajustes.
-            </Passo>
-            <Passo>
-              Em <Btn>Como começar</Btn>, escolha <Btn>Do zero</Btn> ou um dos seus projetos.
             </Passo>
             <Passo>
               Toque em <Btn>Criar projeto</Btn>. Você vai direto para a tela do projeto.
@@ -43,13 +46,37 @@ export const criarProjeto: PaginaDoc = {
       ),
     },
     {
+      id: "modelos",
+      titulo: "Modelos prontos",
+      papel: "arquiteto",
+      corpo: (
+        <>
+          <P>
+            Os modelos existem para você não começar de uma folha em branco: cada um traz as <strong>etapas na ordem certa</strong> e os <strong>itens típicos</strong> daquele tipo de obra já cadastrados. O card mostra quantas etapas e quantos itens vêm prontos.
+          </P>
+          <Tabela
+            colunas={["Modelo", "Para que serve"]}
+            linhas={[
+              ["Reforma de apartamento", "Reforma completa, da demolição à limpeza final: alvenaria, hidráulica, elétrica, revestimentos, forro, pintura, esquadrias, louças, marcenaria."],
+              ["Reforma de banheiro", "Só o banheiro: demolição, impermeabilização, hidráulica, elétrica, revestimentos, louças e metais, box e pintura. Os itens já vêm com o ambiente “Banheiro”."],
+              ["Reforma de cozinha", "Só a cozinha: demolição, hidráulica (com gás), elétrica (com 220V), revestimentos, bancada e marcenaria, coifa e pintura. Ambiente “Cozinha”."],
+              ["Construção do zero", "Obra nova: serviços preliminares, fundação, estrutura, alvenaria, cobertura, instalações, revestimentos, esquadrias, pintura e acabamentos."],
+            ]}
+          />
+          <Aviso tipo="dica" titulo="Os valores começam em zero">
+            O modelo entrega a estrutura, não os preços. Cada item nasce com quantidade 1 e valor zerado — ajuste as quantidades e os valores no orçamento do projeto. Itens que não usar, é só apagar; e você pode adicionar os que faltarem.
+          </Aviso>
+        </>
+      ),
+    },
+    {
       id: "a-partir-de",
       titulo: "Começar a partir de um projeto seu",
       papel: "arquiteto",
       corpo: (
         <>
           <P>
-            Em <Btn>Como começar</Btn> aparecem todos os projetos que você já tem (inclusive os arquivados, marcados com “· arquivado”), com a quantidade de itens. Escolher um deles cria o novo projeto já com o orçamento e o escopo do escolhido, sem os dados do cliente.
+            No passo 1, abra <Btn>Partir de um projeto meu</Btn>: aparecem todos os projetos que você já tem (inclusive os arquivados, marcados com “· arquivado”), com a quantidade de itens. Escolher um deles cria o novo projeto já com o orçamento e o escopo do escolhido, sem os dados do cliente.
           </P>
           <Tabela
             colunas={["O que leva", "O que NÃO leva"]}

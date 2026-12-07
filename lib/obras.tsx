@@ -25,6 +25,7 @@ import { db, isFirebaseConfigured } from "./firebase";
 import { useAuth } from "./auth";
 import { PROJETO_VAZIO, type Item, type Obra, type ObraInput, type Programa, type Projeto } from "./types";
 import { SEED_ITENS } from "./seed";
+import { itensDoModelo } from "./modelos";
 import { resumoDeItens } from "./calc";
 import { CASA_PITANGA_EMAILS, EVENTO_OBRAS, LS_OBRAS, lsItensKey } from "./demo";
 import { registrarEvento } from "./telemetria";
@@ -33,8 +34,11 @@ import { PLANOS_NO_SERVIDOR, autorizarNoServidor } from "./autorizarObra";
 interface ObrasContextValue {
   obras: Obra[];
   loading: boolean;
-  /** Cria do zero ou, com `origemId`, a partir de outro projeto do próprio arquiteto. */
-  criarObra: (data: ObraInput, origemId?: string) => Promise<string>;
+  /**
+   * Cria um projeto: do zero; com `origemId`, a partir de outro projeto do próprio arquiteto;
+   * ou, com `modeloId`, a partir de um modelo pronto (etapas e itens já montados).
+   */
+  criarObra: (data: ObraInput, origemId?: string, modeloId?: string) => Promise<string>;
   /** Cria (ou re-cria) a Casa Pitanga como obra compartilhada entre os 3 arquitetos. */
   recuperarCasaPitanga: () => Promise<string>;
   /** Arquivar guarda a obra fora da lista principal (reversível); restaurar a traz de volta. */
@@ -184,15 +188,18 @@ export function ObrasProvider({ children }: { children: ReactNode }) {
     };
   }, [configured, user]);
 
-  /** Cria um projeto do zero, ou a partir de um projeto do próprio arquiteto (`origemId`). */
-  async function criarObra(data: ObraInput, origemId?: string): Promise<string> {
+  /** Cria um projeto do zero, a partir de um projeto do arquiteto (`origemId`) ou de um modelo (`modeloId`). */
+  async function criarObra(data: ObraInput, origemId?: string, modeloId?: string): Promise<string> {
     let clone: Clone | undefined;
     if (origemId) {
       const origem = obras.find((o) => o.id === origemId);
       if (!origem) throw new Error("Projeto de origem não encontrado");
       clone = clonarProjeto(origem, await lerItens(origemId));
+    } else if (modeloId) {
+      const itens = itensDoModelo(modeloId);
+      if (itens.length > 0) clone = { itens };
     }
-    registrarEvento("projeto_criado", { origem: origemId ? "copia" : "zero" });
+    registrarEvento("projeto_criado", { origem: origemId ? "copia" : modeloId ? `modelo:${modeloId}` : "zero" });
     return criar({ ...data }, false, undefined, clone);
   }
 

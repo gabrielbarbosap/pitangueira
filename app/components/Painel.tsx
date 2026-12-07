@@ -191,7 +191,7 @@ export function Painel() {
     {
       alvo: "novo-projeto",
       titulo: "Comece por aqui",
-      texto: "Crie um projeto do zero ou parta de um projeto seu: os itens e o escopo já vêm prontos, sem pagamentos nem dados do cliente.",
+      texto: "Escolha um modelo pronto (apartamento, banheiro, cozinha ou construção) e o projeto já nasce com as etapas e os itens na ordem certa. Dá também para começar do zero ou partir de um projeto seu.",
     },
     {
       alvo: "cartao-projeto",
