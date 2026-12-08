@@ -7,13 +7,13 @@ import { emReais, PRECO_MENSAL, precoAnualPorMes, temPreco } from "@/lib/precos"
 
 export const metadata: Metadata = {
   title: "Largue a planilha da obra — Pitangueira",
-  description: "Orçamento, andamento e cobrança num só lugar — e o cliente acompanha a obra por um código. Teste grátis por 5 dias.",
+  description: "Orçamento, andamento e cobrança num só lugar — e o cliente acompanha a obra por um código. Teste grátis por 5 dias, sem cartão.",
   alternates: { canonical: "/campanha" },
   openGraph: {
     type: "website",
     url: "/campanha",
     title: "Largue a planilha da obra — Pitangueira",
-    description: "Gestão de obras para arquitetos e engenheiros. Teste grátis por 5 dias.",
+    description: "Gestão de obras para arquitetos e engenheiros. Teste grátis por 5 dias, sem cartão.",
   },
 };
 
@@ -58,9 +58,10 @@ export default function CampanhaPage() {
               <Link href="/planos" className={classeBotao("solido", "grande", "w-full bg-white text-pitanga hover:bg-white sm:w-auto")}>
                 Começar grátis — {TESTE_DIAS} dias
               </Link>
-              <span className="text-sm text-white/80">Cancele quando quiser · sem compromisso</span>
+              <span className="text-sm font-medium text-white"><strong className="font-semibold">Sem cartão de crédito</strong> · cancele quando quiser</span>
             </div>
             <ul className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium text-white/85">
+              <li className="flex items-center gap-2"><Marca /> {TESTE_DIAS} dias grátis, sem cadastrar cartão</li>
               <li className="flex items-center gap-2"><Marca /> Feito para arquitetos, engenheiros e mestres de obra</li>
               <li className="flex items-center gap-2"><Marca /> Funciona no celular</li>
             </ul>
@@ -141,6 +142,7 @@ export default function CampanhaPage() {
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-white/80">Monte o primeiro projeto hoje e mostre ao seu cliente um jeito mais profissional de acompanhar a obra.</p>
           <Link href="/planos" className={classeBotao("primario", "grande", "mt-7 inline-flex")}>Começar grátis — {TESTE_DIAS} dias</Link>
+          <p className="mt-3 text-sm text-white/70">Sem cartão de crédito · cancele quando quiser</p>
         </div>
       </section>
 
