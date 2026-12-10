@@ -36,12 +36,15 @@ const Marca = ({ className = "h-4 w-4" }: { className?: string }) => (
   </svg>
 );
 
+/** CTA do tráfego pago: vai direto pro cadastro (criar conta), pulando a página de preços — o plano fica pro fim do teste. */
+const CRIAR_CONTA = "/?comecar=1#entrar";
+
 export default function CampanhaPage() {
   return (
     <div className="grade min-h-dvh text-ink">
       <header className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-4">
         <Logo />
-        <Link href="/planos" className={classeBotao("primario", "pequeno")}>Testar grátis</Link>
+        <Link href={CRIAR_CONTA} className={classeBotao("primario", "pequeno")}>Testar grátis</Link>
       </header>
 
       <section className="bg-pitanga text-white">
@@ -55,7 +58,7 @@ export default function CampanhaPage() {
               Orçamento, andamento, cobranças e a conversa com o cliente num só lugar. E o seu cliente acompanha a obra por um código, sem cadastro.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href="/planos" className={classeBotao("solido", "grande", "w-full bg-white text-pitanga hover:bg-white sm:w-auto")}>
+              <Link href={CRIAR_CONTA} className={classeBotao("solido", "grande", "w-full bg-white text-pitanga hover:bg-white sm:w-auto")}>
                 Começar grátis — {TESTE_DIAS} dias
               </Link>
               <span className="text-sm font-medium text-white"><strong className="font-semibold">Sem cartão de crédito</strong> · cancele quando quiser</span>
@@ -126,7 +129,7 @@ export default function CampanhaPage() {
                   <p className="mt-4 text-sm text-ink/50">Valor em breve</p>
                 )}
                 {temPreco(id) && <p className="mt-0.5 text-xs text-ink/50">ou {emReais(precoAnualPorMes(id))}/mês no plano anual</p>}
-                <Link href="/planos" className={classeBotao(p.destaque ? "primario" : "linha", "medio", "mt-5 w-full")}>
+                <Link href={CRIAR_CONTA} className={classeBotao(p.destaque ? "primario" : "linha", "medio", "mt-5 w-full")}>
                   Testar grátis
                 </Link>
               </article>
@@ -141,7 +144,7 @@ export default function CampanhaPage() {
             Dê à sua obra o controle que ela merece.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-white/80">Monte o primeiro projeto hoje e mostre ao seu cliente um jeito mais profissional de acompanhar a obra.</p>
-          <Link href="/planos" className={classeBotao("primario", "grande", "mt-7 inline-flex")}>Começar grátis — {TESTE_DIAS} dias</Link>
+          <Link href={CRIAR_CONTA} className={classeBotao("primario", "grande", "mt-7 inline-flex")}>Começar grátis — {TESTE_DIAS} dias</Link>
           <p className="mt-3 text-sm text-white/70">Sem cartão de crédito · cancele quando quiser</p>
         </div>
       </section>

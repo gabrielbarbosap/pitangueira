@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { SENHA_MINIMA, useAuth } from "@/lib/auth";
 import { LogoMark } from "./Logo";
 import { Alerta } from "./ui/Alerta";
@@ -22,6 +22,15 @@ export function LoginScreen({ embutido = false }: { embutido?: boolean } = {}) {
   const [verSenha, setVerSenha] = useState(false);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
+
+  // Tráfego pago chega com ?comecar=1 (CTA da /campanha): já abre direto em "Criar conta".
+  useEffect(() => {
+    try {
+      if (new URLSearchParams(window.location.search).get("comecar")) setModo("criar");
+    } catch {
+      /* sem window: ignora */
+    }
+  }, []);
 
   function trocar(m: Modo) {
     setModo(m);
